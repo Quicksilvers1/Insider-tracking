@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corporate Actions Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#111827;--muted:#4B5563;--line:#E5E7EB;--bg:#F6F7F9;--blue:#1D4ED8;--amber:#B45309;--orange-bg:#FFF1E6;--orange:#9A3412}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+a{color:var(--blue)}a:hover{color:#1E3A8A}
+button{font-family:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 32px 48px;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.sub{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.bar{padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:20px;justify-content:space-between}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.chip{font-size:13px;font-weight:600;padding:0 14px;height:36px;border-radius:999px;cursor:pointer;border:1px solid #D1D5DB;background:#fff;color:#374151}
+.chip[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff}
+.date{font-family:inherit;font-size:13px;padding:7px 8px;border:1px solid #D1D5DB;border-radius:8px}
+.stats{display:flex;gap:28px}
+.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #D1D5DB;border-radius:8px;padding:0 12px;height:40px}
+.search input{border:0;outline:none;font-family:inherit;font-size:14px;width:200px}
+.btn{font-size:13px;font-weight:600;height:38px;padding:0 14px;border-radius:8px;border:1px solid #D1D5DB;background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.table{overflow-x:auto}
+.inner{min-width:1200px}
+.grid{display:grid;grid-template-columns:1.9fr 1.1fr 1.4fr 1.3fr .8fr .7fr 1.1fr 1.2fr .9fr 36px;gap:12px;align-items:center}
+.head{padding:12px 20px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ev{border-bottom:1px solid #EEF0F3}
+.ev>button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:14px 20px;background:#fff}
+.ev>button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.ev.open>button{background:#F5F8FF}
+.name{font-size:15px;font-weight:600}.scan{font-size:12px;color:var(--blue);font-weight:500}
+.sym{font-size:13px;font-weight:600;font-family:ui-monospace,Menlo,Consolas,monospace}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#F3F4F6;color:#374151}
+.pill.active{background:#EFF6FF;color:#1E40AF}.pill.done{background:#ECFDF5;color:#065F46}
+.pill.promo{background:var(--orange-bg);color:var(--orange)}
+.pos{color:var(--blue);font-weight:600;font-size:14px}.neg{color:var(--amber);font-weight:600;font-size:14px}.na{color:var(--muted);font-weight:600;font-size:14px}
+.small{font-size:12px;color:var(--muted)}
+.chev{transition:transform .15s}.ev.open .chev{transform:rotate(180deg)}
+.detail{display:flex;flex-wrap:wrap;gap:32px;padding:8px 20px 24px;background:#FAFBFC}
+.col{flex:1 1 440px;display:flex;flex-direction:column;padding-top:12px}
+.cap{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px}
+.step{display:flex;gap:14px}
+.rail{display:flex;flex-direction:column;align-items:center;width:14px}
+.dot{width:12px;height:12px;border-radius:999px;background:var(--blue);margin-top:3px}
+.line{flex:1;width:2px;background:#D1D5DB}
+.sbody{display:flex;flex-direction:column;gap:3px;padding-bottom:18px;flex:1}
+.sd{font-size:13px;font-weight:600;color:var(--muted);min-width:96px}.st{font-size:14px;font-weight:600}
+.ss{font-size:13px;color:var(--muted);line-height:1.5}
+.mini{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.mini .r{display:grid;grid-template-columns:2fr 1.1fr 1fr .9fr;gap:8px;padding:10px 14px;font-size:13px;border-bottom:1px solid #F1F3F5}
+.mini .r.h{font-size:12px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}
+.meter{height:10px;background:var(--line);border-radius:999px;overflow:hidden}.meter div{height:100%;background:var(--blue)}
+.note{font-size:13px;color:var(--muted);line-height:1.5;margin-top:10px}
+.panel{padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border:1px solid #D1D5DB;border-radius:8px;padding:10px;min-height:120px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:14px}
+[hidden]{display:none!important}
+@media (max-width:700px){.wrap{padding:20px 16px}.search{margin-left:0;width:100%}.search input{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Corporate Actions Tracker</h1>
+      <p class="sub" id="meta">Loading…</p>
+    </div>
+    <button class="btn" type="button" id="scanBtn">My scans list</button>
+  </div>
+
+  <div class="card panel" id="scanPanel" hidden>
+    <label class="lbl" for="scanText">Paste your scan symbols (one per line or comma-separated). Saved in this browser only.</label>
+    <textarea id="scanText"></textarea>
+    <div class="row"><button class="btn primary" type="button" id="scanSave">Save list</button><span class="small" id="scanInfo"></span></div>
+  </div>
+
+  <div class="card bar">
+    <div class="row">
+      <span class="lbl">What changed in</span>
+      <button class="chip" type="button" data-period="7">Last 7 days</button>
+      <button class="chip" type="button" data-period="30">30 days</button>
+      <button class="chip" type="button" data-period="90">3 months</button>
+      <button class="chip" type="button" data-period="custom">Custom range</button>
+      <span class="row" id="custom" hidden>
+        <label class="small">From <input class="date" type="date" id="from"></label>
+        <label class="small">To <input class="date" type="date" id="to"></label>
+      </span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sNew">0</b><span>New announcements</span></div>
+      <div class="stat"><b id="sProg">0</b><span>Moved to next step</span></div>
+      <div class="stat"><b id="sDone">0</b><span>Completed</span></div>
+      <div class="stat"><b id="sScan" style="color:var(--blue)">0</b><span>In my scans</span></div>
+    </div>
+  </div>
+
+  <div class="row">
+    <button class="chip" type="button" data-type="all">All</button>
+    <button class="chip" type="button" data-type="buyback">Buybacks</button>
+    <button class="chip" type="button" data-type="preferential">Preferential</button>
+    <button class="chip" type="button" id="promoBtn" aria-pressed="false">Promoter buying only</button>
+    <button class="chip" type="button" id="scanOnlyBtn" aria-pressed="false">In my scans</button>
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="q" placeholder="Search company or symbol" aria-label="Search company or symbol">
+    </label>
+  </div>
+
+  <div class="top">
+    <span style="font-size:14px;color:var(--muted)"><strong style="color:var(--ink)" id="count">0 events</strong> match your period and filters</span>
+    <div class="row">
+      <button class="btn primary" type="button" id="copyBtn">Copy symbols</button>
+      <button class="btn" type="button" id="expBtn" aria-expanded="false">Export ▾</button>
+    </div>
+  </div>
+  <div class="row" id="expMenu" hidden style="justify-content:flex-end;margin-top:-8px">
+    <button class="btn" type="button" data-exp="lines">Symbols, one per line</button>
+    <button class="btn" type="button" data-exp="comma">Symbols, comma-separated</button>
+    <button class="btn" type="button" data-exp="tv">TradingView watchlist (NSE:SYMBOL)</button>
+    <button class="btn" type="button" data-exp="csv">Full table as CSV</button>
+  </div>
+
+  <div class="card table">
+    <div class="inner">
+      <div class="grid head"><span>Company</span><span>Symbol</span><span>Type</span><span>Current stage</span><span>Price</span><span>Size</span><span>Premium at announcement</span><span>Who's buying</span><span>Last update</span><span></span></div>
+      <div id="list"></div>
+    </div>
+  </div>
+  <p class="small">Premium at announcement = deal price vs the closing price on the trading day before the first filing. "CMP now" compares the latest close with the deal price. Data from NSE filings, read by AI; check the filing before acting on any number.</p>
+</div>
+
+<script src="data/events.js"></script>
+<script>
+(function () {
+  "use strict";
+  var DATA = window.TRACKER_DATA || { events: [] };
+  var EVENTS = DATA.events || [];
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var st = { period: store.get("period", "7"), type: "all", promo: false, scanOnly: false, q: "", open: null,
+             from: store.get("from", ""), to: store.get("to", "") };
+  var scans = new Set(store.get("scans", []));
+  var $ = function (id) { return document.getElementById(id); };
+
+  function h(tag, attrs, kids) {
+    var el = document.createElement(tag);
+    for (var k in attrs || {}) {
+      if (k === "class") el.className = attrs[k];
+      else if (k === "text") el.textContent = attrs[k];
+      else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), attrs[k]);
+      else el.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c != null) el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return el;
+  }
+  var iso = function (d) { return d.toISOString().slice(0, 10); };
+  var inr = function (v, dp) { return v == null ? "—" : "₹" + Number(v).toLocaleString("en-IN", { maximumFractionDigits: dp == null ? 2 : dp }); };
+  var pct = function (v) { return v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "%"; };
+  var fmtDate = function (s) { if (!s) return "—"; var d = new Date(s + "T00:00:00"); return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }); };
+
+  function range() {
+    var today = new Date();
+    if (st.period === "custom") {
+      return [st.from || "0000-00-00", st.to || iso(today)];
+    }
+    var f = new Date(today); f.setDate(f.getDate() - Number(st.period) + 1);
+    return [iso(f), iso(today)];
+  }
+  var inR = function (d, r) { return d && d >= r[0] && d <= r[1]; };
+
+  function filtered() {
+    var r = range(), q = st.q.trim().toLowerCase();
+    return EVENTS.filter(function (e) {
+      if (!e.steps.some(function (s) { return inR(s.date, r); })) return false;
+      if (st.type !== "all" && e.kind !== st.type) return false;
+      if (st.promo && !e.promoter) return false;
+      if (st.scanOnly && !scans.has(e.symbol)) return false;
+      if (q && e.company.toLowerCase().indexOf(q) < 0 && e.symbol.toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    }).sort(function (a, b) { return a.last_date < b.last_date ? 1 : -1; });
+  }
+
+  function stats(list) {
+    var r = range(), n = 0, p = 0, d = 0, s = 0;
+    list.forEach(function (e) {
+      if (inR(e.first_date, r)) n++;
+      if (e.steps.slice(1).some(function (x) { return inR(x.date, r); })) p++;
+      if (inR(e.done_date, r)) d++;
+      if (scans.has(e.symbol)) s++;
+    });
+    $("sNew").textContent = n; $("sProg").textContent = p; $("sDone").textContent = d; $("sScan").textContent = s;
+  }
+
+  function premCell(e) {
+    var cls = e.prem_ann == null ? "na" : e.prem_ann >= 0 ? "pos" : "neg";
+    var sub = e.cmp_vs_price == null ? (e.price ? "CMP not available" : "Awaiting price") : "CMP now " + pct(e.cmp_vs_price) + " vs price";
+    return h("span", { style: "display:flex;flex-direction:column;gap:2px" }, [h("span", { class: cls, text: pct(e.prem_ann) }), h("span", { class: "small", text: sub })]);
+  }
+
+  function timeline(e) {
+    var col = h("div", { class: "col" }, [h("span", { class: "cap", text: "Progress, step by step" })]);
+    e.steps.forEach(function (s, i) {
+      var last = i === e.steps.length - 1;
+      col.appendChild(h("div", { class: "step" }, [
+        h("div", { class: "rail" }, [h("span", { class: "dot" }), h("span", { class: "line", style: last ? "background:transparent" : "" })]),
+        h("div", { class: "sbody" }, [
+          h("div", { class: "row", style: "gap:10px;align-items:baseline" }, [h("span", { class: "sd", text: fmtDate(s.date) }), h("span", { class: "st", text: s.label })]),
+          h("span", { class: "ss", text: s.summary || "" }),
+          s.pdf ? h("a", { href: s.pdf, target: "_blank", rel: "noopener", style: "font-size:13px;font-weight:500", text: "View filing" }) : null
+        ])
+      ]));
+    });
+    return col;
+  }
+
+  function side(e) {
+    var col = h("div", { class: "col" });
+    var notes = [];
+    if (e.kind === "preferential") {
+      col.appendChild(h("span", { class: "cap", text: "Allottees" }));
+      if (e.allottees.length) {
+        var t = h("div", { class: "mini" }, [h("div", { class: "r h" }, [h("span", { text: "Name" }), h("span", { text: "Category" }), h("span", { text: "Shares" }), h("span", { text: "Amount" })])]);
+        e.allottees.forEach(function (a) {
+          t.appendChild(h("div", { class: "r" }, [
+            h("span", { style: "font-weight:500", text: a.name + (a.instrument === "warrants" ? " (warrants)" : "") }),
+            h("span", { style: "font-weight:600;color:" + (a.category === "promoter" ? "var(--orange)" : "#374151"), text: a.category === "promoter" ? "Promoter" : "Non-promoter" }),
+            h("span", { text: a.shares == null ? "—" : Number(a.shares).toLocaleString("en-IN") }),
+            h("span", { text: a.amount_cr == null ? "—" : inr(a.amount_cr, 1) + " Cr" })
+          ]));
+        });
+        col.appendChild(t);
+      } else {
+        col.appendChild(h("span", { class: "ss", text: "Allottee names will show once a filing lists them." }));
+      }
+      if (e.floor_price && e.price) {
+        notes.push("SEBI floor price " + inr(e.floor_price) + (e.relevant_date ? " (relevant date " + fmtDate(e.relevant_date) + ")" : "") +
+          ", issued " + pct((e.price / e.floor_price - 1) * 100) + " vs floor.");
+      }
+    } else {
+      col.appendChild(h("span", { class: "cap", text: "Buyback at a glance" }));
+      var box = h("div", { class: "mini", style: "padding:16px;display:flex;flex-direction:column;gap:12px" });
+      box.appendChild(h("div", { style: "display:flex;justify-content:space-between;font-size:14px" }, [h("span", { class: "small", text: "Completed" }), h("strong", { text: e.progress_pct == null ? "Not reported yet" : e.progress_pct + "%" })]));
+      box.appendChild(h("div", { class: "meter" }, [h("div", { style: "width:" + (e.progress_pct || 0) + "%" })]));
+      col.appendChild(box);
+      if (e.amount_used_cr && e.size_cr) notes.push(inr(e.amount_used_cr, 1) + " Cr used of " + inr(e.size_cr, 1) + " Cr.");
+      if (e.record_date) notes.push("Record date " + fmtDate(e.record_date) + ".");
+    }
+    if (e.ref_close) notes.push("Close before first filing: " + inr(e.ref_close) + ". Latest close: " + inr(e.cmp) + ".");
+    if (notes.length) col.appendChild(h("p", { class: "note", text: notes.join(" ") }));
+    return col;
+  }
+
+  function render() {
+    document.querySelectorAll("[data-period]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.period === st.period)); });
+    document.querySelectorAll("[data-type]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.type === st.type)); });
+    $("promoBtn").setAttribute("aria-pressed", String(st.promo));
+    $("scanOnlyBtn").setAttribute("aria-pressed", String(st.scanOnly));
+    $("custom").hidden = st.period !== "custom";
+
+    var list = filtered();
+    stats(list);
+    $("count").textContent = list.length + (list.length === 1 ? " event" : " events");
+    var box = $("list"); box.textContent = "";
+    if (!list.length) { box.appendChild(h("div", { class: "empty", text: EVENTS.length ? "Nothing matches this period and these filters." : "No data yet. Run the tracker once to fill this in." })); }
+    list.forEach(function (e) {
+      var open = st.open === e.id;
+      var row = h("button", { type: "button", "aria-expanded": String(open), onclick: function () { st.open = open ? null : e.id; render(); } }, [
+        h("span", { class: "grid" }, [
+          h("span", { style: "display:flex;flex-direction:column;gap:2px" }, [h("span", { class: "name", text: e.company }), scans.has(e.symbol) ? h("span", { class: "scan", text: "In my scans" }) : null]),
+          h("span", { class: "sym", text: e.symbol }),
+          h("span", { style: "font-size:14px", text: (e.kind === "buyback" ? "Buyback · " : "Preferential · ") + e.subtype }),
+          h("span", {}, [h("span", { class: "pill " + e.status, text: e.stage })]),
+          h("span", { style: "font-size:14px;font-weight:600", text: e.price == null ? "TBA" : (e.kind === "buyback" && e.subtype === "Open market" ? "Up to " : "") + inr(e.price) }),
+          h("span", { style: "font-size:14px", text: e.size_cr == null ? "TBA" : inr(e.size_cr, 1) + " Cr" }),
+          premCell(e),
+          h("span", {}, [h("span", { class: "pill" + (e.promoter ? " promo" : ""), text: e.buyer })]),
+          h("span", { class: "small", style: "font-size:13px", text: fmtDate(e.last_date) }),
+          (function () { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("width", "18"); s.setAttribute("height", "18"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "#4B5563"); s.setAttribute("stroke-width", "2"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "chev"); var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", "M6 9l6 6 6-6"); s.appendChild(p); return s; })()
+        ])
+      ]);
+      var wrap = h("div", { class: "ev" + (open ? " open" : "") }, [row]);
+      if (open) wrap.appendChild(h("div", { class: "detail" }, [timeline(e), side(e)]));
+      box.appendChild(wrap);
+    });
+    return list;
+  }
+
+  function syms(list) { var seen = new Set(); return list.map(function (e) { return e.symbol; }).filter(function (s) { if (seen.has(s)) return false; seen.add(s); return true; }); }
+  function copy(text, label) {
+    var done = function () { var b = $("copyBtn"), old = "Copy symbols"; b.textContent = label; setTimeout(function () { b.textContent = old; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    function fallback() { var t = h("textarea", {}); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} t.remove(); done(); }
+  }
+  function download(name, text, type) {
+    var a = h("a", { href: URL.createObjectURL(new Blob([text], { type: type })), download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function csv(list) {
+    var cols = ["company", "symbol", "kind", "subtype", "stage", "price", "size_cr", "prem_ann", "cmp", "cmp_vs_price", "buyer", "first_date", "last_date", "floor_price", "progress_pct"];
+    var esc = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return [cols.join(",")].concat(list.map(function (e) { return cols.map(function (c) { return esc(e[c]); }).join(","); })).join("\n");
+  }
+
+  // ---- wiring ----
+  document.querySelectorAll("[data-period]").forEach(function (b) { b.onclick = function () { st.period = b.dataset.period; store.set("period", st.period); render(); }; });
+  document.querySelectorAll("[data-type]").forEach(function (b) { b.onclick = function () { st.type = b.dataset.type; render(); }; });
+  $("promoBtn").onclick = function () { st.promo = !st.promo; render(); };
+  $("scanOnlyBtn").onclick = function () { st.scanOnly = !st.scanOnly; render(); };
+  $("q").oninput = function (ev) { st.q = ev.target.value; render(); };
+  $("from").value = st.from; $("to").value = st.to;
+  $("from").onchange = function (ev) { st.from = ev.target.value; store.set("from", st.from); render(); };
+  $("to").onchange = function (ev) { st.to = ev.target.value; store.set("to", st.to); render(); };
+  $("copyBtn").onclick = function () { var s = syms(filtered()); copy(s.join("\n"), "Copied " + s.length + " symbols"); };
+  $("expBtn").onclick = function () { var m = $("expMenu"); m.hidden = !m.hidden; $("expBtn").setAttribute("aria-expanded", String(!m.hidden)); };
+  document.querySelectorAll("[data-exp]").forEach(function (b) {
+    b.onclick = function () {
+      var list = filtered(), s = syms(list), k = b.dataset.exp;
+      if (k === "lines") copy(s.join("\n"), "Copied " + s.length + " symbols");
+      if (k === "comma") copy(s.join(","), "Copied " + s.length + " symbols");
+      if (k === "tv") download("watchlist.txt", s.map(function (x) { return "NSE:" + x; }).join(","), "text/plain");
+      if (k === "csv") download("corporate-actions.csv", csv(list), "text/csv");
+    };
+  });
+  $("scanBtn").onclick = function () { var p = $("scanPanel"); p.hidden = !p.hidden; $("scanText").value = Array.from(scans).join("\n"); };
+  $("scanSave").onclick = function () {
+    scans = new Set($("scanText").value.split(/[\s,;]+/).map(function (s) { return s.trim().toUpperCase().replace(/^NSE:/, ""); }).filter(Boolean));
+    store.set("scans", Array.from(scans));
+    $("scanInfo").textContent = "Saved " + scans.size + " symbols.";
+    render();
+  };
+
+  $("meta").textContent = "All NSE mainboard companies · History from " + fmtDate(DATA.history_from) + " · Last updated " + (DATA.generated_at || "never");
+  render();
+})();
+</script>
+</body>
+</html>
