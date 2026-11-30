@@ -102,7 +102,8 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
 .chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 28px;font-size:13px;width:100%}.chk li{list-style:none;padding:3px 0}.chk ul{margin:0;padding:0}
 .chk li.y::before{content:"✓ ";color:var(--done-ink);font-weight:700}.chk li.n::before{content:"✗ ";color:var(--muted)}.chk li.u::before{content:"? ";color:var(--muted)}.chk li.n,.chk li.u{color:var(--muted)}
 .dealhead{font-size:14px;font-weight:600;width:100%;padding-top:12px;border-top:1px solid var(--line)}
-@media (max-width:900px){.rk>button{grid-template-columns:52px minmax(0,1fr) 18px;gap:10px 14px}.rk .c3,.rk .c4{grid-column:1/-1;grid-row:auto}.rk .chev{grid-column:3;grid-row:1}.pl{grid-template-columns:78px 58px minmax(0,1fr)}.stats{flex-wrap:wrap;gap:14px 24px}}
+.lh{padding:12px 20px;display:grid;grid-template-columns:64px minmax(150px,1.1fr) minmax(0,3.4fr) minmax(150px,1.1fr) 20px;gap:18px;align-items:start;border-bottom:1px solid var(--line);font-size:12px;line-height:1.5;color:var(--muted)}.lh b{display:block;color:var(--ink);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}.lh .dl{display:block}.lh .dots{vertical-align:baseline;margin-right:4px}
+@media (max-width:900px){.lh{grid-template-columns:minmax(0,1fr);gap:10px}.lh>:last-child{display:none}.rk>button{grid-template-columns:52px minmax(0,1fr) 18px;gap:10px 14px}.rk .c3,.rk .c4{grid-column:1/-1;grid-row:auto}.rk .chev{grid-column:3;grid-row:1}.pl{grid-template-columns:78px 58px minmax(0,1fr)}.stats{flex-wrap:wrap;gap:14px 24px}}
 .mini.bt{overflow-x:auto}.no small.up,.gain.up{color:var(--done-ink)}.no small.down,.gain.down{color:var(--amber)}.small.pos{color:var(--blue)}.small.neg{color:var(--amber)}.dots i{border-color:var(--icon)}.dots i.on{border-color:var(--done-ink)}.dots i.nd{opacity:1}@media (min-width:1200px){.bar>.row{flex:1 1 0;min-width:0}}
 </style>
 </head>
@@ -188,7 +189,7 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
   <div class="card list" id="list"></div>
   <p class="small" id="left" hidden></p>
 
-  <p class="small"><strong>How the list works.</strong> It covers companies with insider buying, or buybacks and preferential issues in the last 2 years, because activity is one of your three pillars. The search box finds any NSE stock. SME companies report half-yearly, so their checks use half-years, and they can be very hard to buy or sell. Their buybacks and preferential issues are not read yet. Price strength, growing fundamentals and activity (insiders and deals) each count for a third of the score, out of 100. A filled dot is something going right; a dotted one has no data. A company needs at least two price dots, two growth dots and one activity dot. The three activity dots are net insider buying that adds up to 0.05% of market cap or more over 12 months (all insiders together), an issue promoters take part in, and a buyback; any one earns the activity third of the score in full. It rejects any with a negative operating profit over the last 12 months. Monthly and Quarterly use calendar periods: rank moves compare with the month or quarter before, and the current list is otherwise the same in both. Past lists use only what was public on that day. For past lists, market cap uses that day's price and today's number of shares. Before about August 2026 some buybacks and promoter issues may be missing from past lists, burst and linearity are not worked out, and "since then" runs to the date shown. The limits are plain rules and have not been tested on past results. Burst and linearity are add-ons and do not score.</p>
+  <p class="small"><strong>How the list works.</strong> It covers companies with insider buying, or buybacks and preferential issues in the last 2 years, because activity is one of your three pillars. The search box finds any NSE stock. SME companies report half-yearly, so their checks use half-years, and they can be very hard to buy or sell. Their buybacks and preferential issues are not read yet. Price strength, growing fundamentals and activity (insiders and deals) each count for a third of the score, out of 100. A filled dot is something going right; a dotted one has no data. A company needs at least two price dots, two growth dots and one activity dot. The three activity dots are net insider buying that adds up to 0.05% of market cap or more over 12 months (all insiders together), an issue promoters take part in, and a buyback; any one earns the activity third of the score in full. The list puts the most balanced companies on top: it is sorted on the weakest of the three pillars (any one activity dot counts as full), then on the number of activity dots, then on the score. It rejects any with a negative operating profit over the last 12 months. Monthly and Quarterly use calendar periods: rank moves compare with the month or quarter before, and the current list is otherwise the same in both. Past lists use only what was public on that day. For past lists, market cap uses that day's price and today's number of shares. Before about August 2026 some buybacks and promoter issues may be missing from past lists, burst and linearity are not worked out, and "since then" runs to the date shown. The limits are plain rules and have not been tested on past results. Burst and linearity are add-ons and do not score.</p>
   <p class="small">Insider buying counts market purchases by promoters, directors, key managers, their families and employee trusts. "Net" = selling was no more than a quarter of buying over 12 months; "strong" = also ₹1 Cr+ by promoters and family, and 3+ buyers. Deals that earn an activity dot = a buyback, or an issue promoters take part in and not paid in shares or assets, in the last 12 months; a subsidiary's own deals do not count. Strength = 3-month return ranked 1–99 against NSE stocks. Linearity = average gap of the 10-day over the 65-day average price, on days above the 65-day, over 3 years. Deal details are read by Gemini from NSE filings: check the filing before acting on any number.</p>
   <p class="small" id="bizNote">Business = company results filed with NSE, consolidated where filed. Sales and profit compare the last 12 months with the 12 before; debt is borrowings as filed in the latest balance sheet (March or September) against a year earlier, and can miss items filed elsewhere, such as under trade payables. "Sales rising" = sales up 15%+ and the latest quarter up 10%+. "Turnaround" = loss to profit. "Debt falling" = down 20%+. "Building capacity" = plant under construction is 15%+ of existing plant and up 25%+. These labels are plain rules and have not been tested on past results. Companies that file in the bank or lender format are not covered (a few ordinary companies do, such as Westlife). Red flag "Operating profit down 25%+" compares the last 12 months with the 12 before. Burst = big up-days over 3 years (5–10% × 0.2, 10–19% × 0.5, 19%+ × 2): how explosive, in both directions, not how good.</p>
 </div>
@@ -541,9 +542,10 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     return { n: n, score: Math.round((n[0] / 4 + n[1] / 5 + (n[2] ? 1 : 0)) / 3 * 1000) / 10, out: b.charAt(12) === "x" };
   }
   function passes(n) { return n[0] >= st.min[0] && n[1] >= st.min[1] && n[2] >= st.min[2]; }
+  function weakest(n) { return Math.round(Math.min(n[0] / 4, n[1] / 5, n[2] ? 1 : 0) * 100); }      // the least full pillar, %
   function place(list) {                          // [{s, n, score}] -> {symbol: rank}
-    var mn = function (a) { return Math.min(a[0], a[1], a[2]); }, sm = function (a) { return a[0] + a[1] + a[2]; }, o = {};
-    list.sort(function (a, b) { return b.score - a.score || mn(b.n) - mn(a.n) || sm(b.n) - sm(a.n) || (a.s < b.s ? -1 : 1); }).forEach(function (x, i) { o[x.s] = i + 1; });
+    var mn = weakest, sm = function (a) { return a[0] + a[1] + a[2]; }, o = {};
+    list.sort(function (a, b) { return mn(b.n) - mn(a.n) || b.n[2] - a.n[2] || b.score - a.score || sm(b.n) - sm(a.n) || (a.s < b.s ? -1 : 1); }).forEach(function (x, i) { o[x.s] = i + 1; });
     return o;
   }
   function compute() {
@@ -638,6 +640,22 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     });
     return h("div", { class: "detail" }, kids.filter(Boolean));
   }
+  function listHead() {                           // what each column of the list is
+    var col = function (title, kids) { return h("span", {}, [h("b", { text: title })].concat(kids)); };
+    var line = function (name, text) { return h("span", { class: "dl" }, [h("strong", { text: name + ": " }), text]); };
+    var dot = function (v, text) { return h("span", { style: "margin-right:14px;white-space:nowrap" }, [dots([v]), text]); };
+    var per = st.k === "m" ? "month" : "quarter";
+    return h("div", { class: "lh" }, [
+      col("Rank", ["Moves since the " + per + " before"]),
+      col("Company", ["Symbol, weakest pillar, score out of 100" + (st.per ? ", and return since then (and against the Nifty 500)" : ", market cap") + ". Burst and linearity are add-ons, not scored"]),
+      col("Dots and reasons", [
+        line("Price", "strength 70+, within 15% of 1-year high, held up in the last fall, ahead of the market since"),
+        line("Growth", "sales +15% in 12 months, sales +15% two quarters in a row (half-years for SME), operating profit +15%, margin up, borrowings falling or capacity being built"),
+        line("Activity", "insider buying of 0.05%+ of market cap, promoter issue, buyback"),
+        h("span", { class: "dl" }, [dot(1, "yes"), dot(0, "no"), dot(null, "no data"), "Dots are in the order listed"])]),
+      col("Red flags", ["Things to check before acting"]),
+      h("span", {})]);
+  }
   function render() {
     if (st.per && perList().indexOf(st.per) < 0) st.per = "";
     if (st.per) loadPast(st.per);
@@ -663,6 +681,7 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     if (list.length > MAX) { $("countTxt").textContent += ", first " + MAX + " shown"; }
     if (st.per && !P) box.appendChild(h("div", { class: "empty", text: PLOAD[st.per] === "failed" ? "That period could not be loaded." : "Loading…" }));
     else if (!list.length) box.appendChild(h("div", { class: "empty", text: CO.length ? "Nothing matches." : "No data yet. Run the tracker once to fill this in." }));
+    if (list.length && !(st.per && !P)) box.appendChild(listHead());
     list.slice(0, MAX).forEach(function (r) {
       var x = cur(r), open = st.open === r.s, extra = [];
       if (r.burst != null) extra.push("Burst " + r.burst.toFixed(1));
@@ -672,7 +691,7 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
       if (x.lost && x.lost.length) gain.push(h("div", { class: "gain down", text: "Lost: " + x.lost.join(" · ") }));
       var row = h("button", { type: "button", "aria-expanded": String(open), onclick: function () { st.open = open ? null : r.s; render(); } }, [
         h("span", { class: "no" }, [x.rank != null ? String(x.rank) : "–", move(r)]),
-        h("span", { class: "w" }, [h("span", { class: "name", text: r.co }), h("span", { class: "sym" }, [r.s, SME.has(r.s) ? h("span", { class: "pill", style: "margin-left:8px;font-size:11px;padding:2px 8px;font-family:Inter,system-ui,sans-serif", text: "SME" }) : null]), h("span", { class: "small", text: "Score " + x.score.toFixed(0) + (!st.per && PX[r.s] && PX[r.s].mcap ? " · " + inr(PX[r.s].mcap, 0) + " Cr" : "") }),
+        h("span", { class: "w" }, [h("span", { class: "name", text: r.co }), h("span", { class: "sym" }, [r.s, SME.has(r.s) ? h("span", { class: "pill", style: "margin-left:8px;font-size:11px;padding:2px 8px;font-family:Inter,system-ui,sans-serif", text: "SME" }) : null]), h("span", { class: "small", text: "Weakest " + weakest(x.n) + "% · Score " + x.score.toFixed(0) + (!st.per && PX[r.s] && PX[r.s].mcap ? " · " + inr(PX[r.s].mcap, 0) + " Cr" : "") }),
           extra.length ? h("span", { class: "small", text: extra.join(" · ") }) : null, sinceTxt(r) ? h("span", { class: "small " + sgn(r.vs == null ? r.since : r.vs), style: "font-size:12.5px", text: sinceTxt(r) }) : null, scans.has(r.s) ? h("span", { class: "scan", text: "In my scans" }) : null, r.reject ? h("span", { class: "pill warn", text: r.reject }) : null, r.other ? h("span", { class: "pill", text: "Not on the list: no insider buying or deals" }) : null]),
         h("span", { class: "c3" }, PN.map(function (p, i) { return h("span", { class: "pl" }, [h("b", { text: p[1] + " " + x.n[i] + "/" + x.t[p[0]].length }), dots(x.t[p[0]]), h("span", { text: r.why[p[0]] || "—" })]); }).concat(gain)),
         h("span", { class: "w c4" }, r.watch.map(function (t) { return h("span", { class: "pill warn", text: t }); }).concat(unchecked(r) ? [h("span", { class: "small", text: "Results not checked for red flags" })] : r.watch.length ? [] : [h("span", { class: "small", text: "No red flags found" })])),
