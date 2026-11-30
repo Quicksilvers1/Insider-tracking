@@ -134,7 +134,6 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
       <button class="chip" type="button" data-k="m">Monthly</button>
       <button class="chip" type="button" data-k="q">Quarterly</button>
       <select class="date" id="per" aria-label="Which month or quarter"></select>
-      <span class="row" style="gap:6px" id="mins"><span class="lbl">At least</span></span>
       <span class="small" id="cmp"></span>
     </div>
     <div class="stats">
@@ -189,8 +188,8 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
   <div class="card list" id="list"></div>
   <p class="small" id="left" hidden></p>
 
-  <p class="small"><strong>How the list works.</strong> It covers companies with insider buying, or buybacks and preferential issues in the last 2 years, because activity is one of your three pillars. The search box finds any NSE stock. SME companies report half-yearly, so their checks use half-years, and they can be very hard to buy or sell. Their buybacks and preferential issues are not read yet. Price strength, growing fundamentals and activity (insiders and deals) each count for a third of the score, out of 100. A filled dot is something going right; a dotted one has no data. You choose how many price and growth dots are needed (two each to start with). Activity is one dot: net insider buying that adds up to 0.05% of market cap or more over 12 months (all insiders together), a buyback, or an issue promoters take part in. It rejects any with a negative operating profit over the last 12 months. Monthly and Quarterly use calendar periods: rank moves compare with the month or quarter before, and the current list is otherwise the same in both. Past lists use only what was public on that day. For past lists, market cap uses that day's price and today's number of shares. Before about August 2026 some buybacks and promoter issues may be missing from past lists, burst and linearity are not worked out, and "since then" runs to the date shown. The limits are plain rules and have not been tested on past results. Burst and linearity are add-ons and do not score.</p>
-  <p class="small">Insider buying counts market purchases by promoters, directors, key managers, their families and employee trusts. "Net" = selling was no more than a quarter of buying over 12 months; "strong" = also ₹1 Cr+ by promoters and family, and 3+ buyers. Deals that earn the activity dot = a buyback, or an issue promoters take part in and not paid in shares or assets, in the last 12 months; a subsidiary's own deals do not count. Strength = 3-month return ranked 1–99 against NSE stocks. Linearity = average gap of the 10-day over the 65-day average price, on days above the 65-day, over 3 years. Deal details are read by Gemini from NSE filings: check the filing before acting on any number.</p>
+  <p class="small"><strong>How the list works.</strong> It covers companies with insider buying, or buybacks and preferential issues in the last 2 years, because activity is one of your three pillars. The search box finds any NSE stock. SME companies report half-yearly, so their checks use half-years, and they can be very hard to buy or sell. Their buybacks and preferential issues are not read yet. Price strength, growing fundamentals and activity (insiders and deals) each count for a third of the score, out of 100. A filled dot is something going right; a dotted one has no data. A company needs at least two price dots, two growth dots and one activity dot. The three activity dots are net insider buying that adds up to 0.05% of market cap or more over 12 months (all insiders together), an issue promoters take part in, and a buyback; any one earns the activity third of the score in full. It rejects any with a negative operating profit over the last 12 months. Monthly and Quarterly use calendar periods: rank moves compare with the month or quarter before, and the current list is otherwise the same in both. Past lists use only what was public on that day. For past lists, market cap uses that day's price and today's number of shares. Before about August 2026 some buybacks and promoter issues may be missing from past lists, burst and linearity are not worked out, and "since then" runs to the date shown. The limits are plain rules and have not been tested on past results. Burst and linearity are add-ons and do not score.</p>
+  <p class="small">Insider buying counts market purchases by promoters, directors, key managers, their families and employee trusts. "Net" = selling was no more than a quarter of buying over 12 months; "strong" = also ₹1 Cr+ by promoters and family, and 3+ buyers. Deals that earn an activity dot = a buyback, or an issue promoters take part in and not paid in shares or assets, in the last 12 months; a subsidiary's own deals do not count. Strength = 3-month return ranked 1–99 against NSE stocks. Linearity = average gap of the 10-day over the 65-day average price, on days above the 65-day, over 3 years. Deal details are read by Gemini from NSE filings: check the filing before acting on any number.</p>
   <p class="small" id="bizNote">Business = company results filed with NSE, consolidated where filed. Sales and profit compare the last 12 months with the 12 before; debt is borrowings as filed in the latest balance sheet (March or September) against a year earlier, and can miss items filed elsewhere, such as under trade payables. "Sales rising" = sales up 15%+ and the latest quarter up 10%+. "Turnaround" = loss to profit. "Debt falling" = down 20%+. "Building capacity" = plant under construction is 15%+ of existing plant and up 25%+. These labels are plain rules and have not been tested on past results. Companies that file in the bank or lender format are not covered (a few ordinary companies do, such as Westlife). Red flag "Operating profit down 25%+" compares the last 12 months with the 12 before. Burst = big up-days over 3 years (5–10% × 0.2, 10–19% × 0.5, 19%+ × 2): how explosive, in both directions, not how good.</p>
 </div>
 
@@ -513,10 +512,7 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
   var st = { k: store.get("k", "m"), all: false, act: "all", every: false, board: "", within: "", sort: "score", q: "", scan: false, open: null };
   if (st.k !== "m" && st.k !== "q") st.k = "m";
   st.per = "";                                   // "" = the current month or quarter, else "2026-10" (a quarter's last month)
-  st.min = store.get("mins", [2, 2, 1]);
-  if (!Array.isArray(st.min) || st.min.length !== 3) st.min = [2, 2, 1];
-  st.min = st.min.map(function (v, i) { v = Number(v); return v >= 0 && v <= [4, 5, 1][i] ? v : 2; });
-  st.min[2] = 1;                                 // activity is one dot and always needed, so there is nothing to choose
+  st.min = [2, 2, 1];                            // price, growth, activity: fixed
   var PAST = {}, PLOAD = {}, POS = {}, WAS = {}, HASPREV = false;
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function perName(key, k) { var y = key.slice(0, 4), m = Number(key.slice(5)); return k === "q" ? MON[m - 3] + "–" + MON[m - 1] + " " + y : MON[m - 1] + " " + y; }
@@ -538,11 +534,11 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     if (!x) return [];
     return Object.keys(x.rows).map(function (s) { return x.rows[s]; }).filter(function (r) { return r.by[st.k]; });
   }
-  var LEN = [4, 5, 1];
+  var LEN = [4, 5, 3];
   function fromBits(b) {
     var n = [0, 0, 0], i = 0;
     LEN.forEach(function (l, p) { for (var j = 0; j < l; j++) n[p] += b.charAt(i++) === "1" ? 1 : 0; });
-    return { n: n, score: Math.round((n[0] / 4 + n[1] / 5 + n[2]) / 3 * 1000) / 10, out: b.charAt(10) === "x" };
+    return { n: n, score: Math.round((n[0] / 4 + n[1] / 5 + (n[2] ? 1 : 0)) / 3 * 1000) / 10, out: b.charAt(12) === "x" };
   }
   function passes(n) { return n[0] >= st.min[0] && n[1] >= st.min[1] && n[2] >= st.min[2]; }
   function place(list) {                          // [{s, n, score}] -> {symbol: rank}
@@ -574,14 +570,6 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
       sel.dataset.have = want;
     }
     sel.value = st.per;
-  }
-  function buildMins() {
-    PN.slice(0, 2).forEach(function (p, i) {
-      var sel = h("select", { class: "date", "aria-label": "At least this many " + p[1] + " dots", onchange: function (ev) { st.min[i] = Number(ev.target.value); store.set("mins", st.min); render(); } });
-      for (var n = 0; n <= LEN[i]; n++) sel.appendChild(h("option", { value: String(n), text: n + " of " + LEN[i] }));
-      sel.value = String(st.min[i]);
-      $("mins").appendChild(h("label", { class: "small" }, [p[1] + " ", sel]));
-    });
   }
   var cur = function (r) { return r.by[st.k]; };
   var rsOf = function (s) { return (INSBY[s] && INSBY[s].rs) || (DEALS[s] && DEALS[s][0].rs) || RSX[s] || null; };
@@ -671,7 +659,7 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     $("count").textContent = list.length + (list.length === 1 ? " company" : " companies");
     var searching = st.q.trim().length >= 2, MAX = 200;
     $("countTxt").textContent = searching ? "match your search of " + (st.per ? "that period" : OTH === "ready" ? "every NSE stock" : OTH === "failed" ? "companies with activity (the full list could not be loaded)" : "companies with activity; loading the rest…")
-      : st.all ? "match" + (st.every && OTH === "loading" ? "; loading every NSE stock…" : st.every && OTH === "failed" ? " (the full list could not be loaded)" : "") : "with at least " + st.min[0] + " price and " + st.min[1] + " growth dots, and the activity dot";
+      : st.all ? "match" + (st.every && OTH === "loading" ? "; loading every NSE stock…" : st.every && OTH === "failed" ? " (the full list could not be loaded)" : "") : "with at least " + st.min[0] + " price and " + st.min[1] + " growth dots, and at least " + st.min[2] + " of 3 activity dots";
     if (list.length > MAX) { $("countTxt").textContent += ", first " + MAX + " shown"; }
     if (st.per && !P) box.appendChild(h("div", { class: "empty", text: PLOAD[st.per] === "failed" ? "That period could not be loaded." : "Loading…" }));
     else if (!list.length) box.appendChild(h("div", { class: "empty", text: CO.length ? "Nothing matches." : "No data yet. Run the tracker once to fill this in." }));
@@ -757,7 +745,7 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     $("market").appendChild(document.createTextNode(" (as of " + fmtDate(m.date) + ")." + (f ? " Last fall: " + fmtDate(f.high) + " to " + fmtDate(f.low) + ", " + pct(f.pct) + (f.ended ? "." : ", not over yet.") : "")));
   })();
   $("meta").textContent = "NSE companies with insider buying, buybacks or preferential issues · Last updated " + (DATA.generated_at || "never");
-  fBuild(); buildMins(); render();
+  fBuild(); render();
 })();
 </script>
 </body>
