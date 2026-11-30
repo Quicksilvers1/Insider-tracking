@@ -88,6 +88,22 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
 .empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:14px}
 [hidden]{display:none!important}
 @media (max-width:700px){.wrap{padding:20px 16px}.search{margin-left:0;width:100%}.search input{width:100%}}
+.list{display:flex;flex-direction:column}
+.rk{border-bottom:1px solid var(--row-line)}.rk:last-child{border-bottom:0}
+.rk>button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:16px 20px;display:grid;grid-template-columns:64px minmax(150px,1.1fr) minmax(0,3.4fr) minmax(150px,1.1fr) 20px;gap:18px;align-items:start}
+.rk>button:hover,.rk.open>button{background:var(--row-open)}.rk>button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.no{font-size:22px;font-weight:700;line-height:1.1}.no small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}
+.up{color:var(--done-ink)}.down{color:var(--amber)}
+.pl{display:grid;grid-template-columns:92px 62px minmax(0,1fr);gap:10px;align-items:baseline;font-size:13.5px;line-height:1.45}.pl+.pl{margin-top:6px}
+.pl b{font-size:12px;color:var(--muted);font-weight:600}
+.dots{display:inline-flex;gap:4px}.dots i{width:9px;height:9px;border-radius:50%;background:transparent;border:1.5px solid var(--ctl-border)}.dots i.on{background:var(--done-ink);border-color:var(--done-ink)}.dots i.nd{border-style:dotted;opacity:.6}
+.gain{font-size:12px;margin-top:8px;color:var(--muted);line-height:1.5}
+.w{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 28px;font-size:13px;width:100%}.chk li{list-style:none;padding:3px 0}.chk ul{margin:0;padding:0}
+.chk li.y::before{content:"✓ ";color:var(--done-ink);font-weight:700}.chk li.n::before{content:"✗ ";color:var(--muted)}.chk li.u::before{content:"? ";color:var(--muted)}.chk li.n,.chk li.u{color:var(--muted)}
+.dealhead{font-size:14px;font-weight:600;width:100%;padding-top:12px;border-top:1px solid var(--line)}
+@media (max-width:900px){.rk>button{grid-template-columns:52px minmax(0,1fr) 18px;gap:10px 14px}.rk .c3,.rk .c4{grid-column:1/-1;grid-row:auto}.rk .chev{grid-column:3;grid-row:1}.pl{grid-template-columns:78px 58px minmax(0,1fr)}.stats{flex-wrap:wrap;gap:14px 24px}}
+.mini.bt{overflow-x:auto}.no small.up,.gain.up{color:var(--done-ink)}.no small.down,.gain.down{color:var(--amber)}.small.pos{color:var(--blue)}.small.neg{color:var(--amber)}.dots i{border-color:var(--icon)}.dots i.on{border-color:var(--done-ink)}.dots i.nd{opacity:1}@media (min-width:1200px){.bar>.row{flex:1 1 0;min-width:0}}
 </style>
 </head>
 <body>
@@ -100,6 +116,7 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     <div class="row">
       <button class="btn icon" type="button" id="themeBtn" aria-label="Switch colour theme" title="Switch light / dark">🌙</button>
       <button class="btn" type="button" id="scanBtn">My scans list</button>
+      <button class="btn" type="button" id="allBtn" aria-pressed="false">All data</button>
     </div>
   </div>
 
@@ -111,12 +128,24 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     <div class="row"><button class="btn primary" type="button" id="scanSave">Save list</button><span class="small" id="scanInfo"></span></div>
   </div>
 
-  <div class="tabs" role="tablist" aria-label="View">
-    <button class="tab" type="button" role="tab" data-view="deals" aria-controls="dealsView">Deals</button>
-    <button class="tab" type="button" role="tab" data-view="insider" aria-controls="insiderView">Insider buying</button>
+  <div class="card bar">
+    <div class="row">
+      <span class="lbl" id="modeLbl">My list</span>
+      <button class="chip" type="button" data-k="m">Monthly</button>
+      <button class="chip" type="button" data-k="q">Quarterly</button>
+      <select class="date" id="per" aria-label="Which month or quarter"></select>
+      <span class="row" style="gap:6px" id="mins"><span class="lbl">At least</span></span>
+      <span class="small" id="cmp"></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sOn" style="color:var(--done-ink)">0</b><span>On the list</span></div>
+      <div class="stat"><b id="sNew">0</b><span>New on it</span></div>
+      <div class="stat"><b id="sRej">0</b><span>Rejected</span></div>
+      <div class="stat"><b id="sAll">0</b><span>Companies checked</span></div>
+    </div>
   </div>
 
-  <div class="card fp">
+  <div class="card fp" id="fCard" hidden>
     <div class="row">
       <button class="btn" type="button" id="fBtn" aria-expanded="false" aria-controls="fBody">Filters ▾</button>
       <span class="row" id="fPre"></span>
@@ -125,119 +154,44 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     </div>
     <div id="fBody" hidden style="display:flex;flex-direction:column;gap:12px">
       <div class="fgs" id="fGroups"></div>
-      <p class="small" style="margin:0">Filters work on both tabs. Left box = at least, right box = at most. A company with no figure for a filter you set is hidden. Borrowings are as filed and can be too low. EBITDA = operating profit before depreciation, without other income. P/E uses net profit of the last 12 months. Price figures leave out stocks with a demerger in the last year.</p>
+      <p class="small" style="margin:0">Left box = at least, right box = at most. A company with no figure for a filter you set is hidden. Borrowings are as filed and can be too low. EBITDA = operating profit before depreciation, without other income. P/E uses net profit of the last 12 months. Price figures leave out stocks with a demerger in the last year.</p>
     </div>
   </div>
 
-  <div class="view" id="dealsView" role="tabpanel">
-  <div class="card bar">
-    <div class="row">
-      <span class="lbl">What changed in</span>
-      <button class="chip" type="button" data-period="7">Last 7 days</button>
-      <button class="chip" type="button" data-period="30">30 days</button>
-      <button class="chip" type="button" data-period="90">3 months</button>
-      <button class="chip" type="button" data-period="custom">Custom range</button>
-      <span class="row" id="custom" hidden>
-        <label class="small">From <input class="date" type="date" id="from"></label>
-        <label class="small">To <input class="date" type="date" id="to"></label>
-      </span>
-    </div>
-    <div class="stats">
-      <div class="stat"><b id="sNew">0</b><span>New announcements</span></div>
-      <div class="stat"><b id="sProg">0</b><span>Moved to next step</span></div>
-      <div class="stat"><b id="sDone">0</b><span>Completed</span></div>
-      <div class="stat"><b id="sScan" style="color:var(--blue)">0</b><span>In my scans</span></div>
-    </div>
-  </div>
-
-  <div class="row">
-    <button class="chip" type="button" data-type="all">All</button>
-    <button class="chip" type="button" data-type="buyback">Buybacks</button>
-    <button class="chip" type="button" data-type="preferential">Preferential</button>
-    <button class="chip" type="button" id="promoBtn" aria-pressed="false">Promoter buying only</button>
-    <button class="chip" type="button" id="heldBtn" aria-pressed="false">Held up in last fall</button>
-    <button class="chip" type="button" id="strongBtn" aria-pressed="false">Strong now</button>
-    <button class="chip" type="button" id="scanOnlyBtn" aria-pressed="false">In my scans</button>
-    <label class="search">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input type="search" id="q" placeholder="Search company or symbol" aria-label="Search company or symbol">
-    </label>
+  <p class="small" id="pastNote" hidden style="margin:0"><strong style="color:var(--amber)">You are looking at a past period.</strong> The dots, scores and reasons are from then, but these use today's figures: the filters, the Insider buying / Buybacks / Preferential buttons, "Activity in the last", and every sort except Score and Latest activity.</p>
+  <div class="row" id="allRow" hidden>
+    <button class="chip" type="button" data-act="all">All</button>
+    <button class="chip" type="button" data-act="ins">Insider buying</button>
+    <button class="chip" type="button" data-act="buyback">Buybacks</button>
+    <button class="chip" type="button" data-act="preferential">Preferential</button>
+    <label class="small">Activity in the last <select class="date" id="within"><option value="">Any time</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">3 months</option></select></label>
+    <label class="small">Board <select class="date" id="board"><option value="">All</option><option value="main">Main board</option><option value="sme">SME</option></select></label>
+    <label class="small"><input type="checkbox" id="every"> Include every NSE stock</label>
+    <label class="small">Sort by <select class="date" id="sort"><option value="score">Score</option><option value="last">Latest activity</option><option value="net">Insider net bought</option><option value="sales">Sales growth</option><option value="strength">Strength</option><option value="mcap">Market cap</option><option value="burst">Burst</option><option value="lin">Linearity</option></select></label>
   </div>
 
   <div class="top">
-    <span style="font-size:14px;color:var(--muted)"><strong style="color:var(--ink)" id="count">0 events</strong> match your period and filters</span>
+    <span style="font-size:14px;color:var(--muted)"><strong style="color:var(--ink)" id="count"></strong> <span id="countTxt"></span></span>
     <div class="row">
+      <button class="chip" type="button" id="scanOnly" aria-pressed="false">In my scans</button>
+      <label class="search" style="margin-left:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="q" placeholder="Search any NSE stock" aria-label="Search any NSE stock by company, symbol or insider"></label>
       <button class="btn primary" type="button" id="copyBtn">Copy symbols</button>
       <button class="btn" type="button" id="expBtn" aria-expanded="false">Export ▾</button>
     </div>
   </div>
   <div class="row" id="expMenu" hidden style="justify-content:flex-end;margin-top:-8px">
-    <button class="btn" type="button" data-exp="lines">Symbols, one per line</button>
     <button class="btn" type="button" data-exp="comma">Symbols, comma-separated</button>
-    <button class="btn" type="button" data-exp="tv">TradingView watchlist (NSE:SYMBOL)</button>
+    <button class="btn" type="button" data-exp="tv">TradingView watchlist</button>
     <button class="btn" type="button" data-exp="csv">Full table as CSV</button>
   </div>
 
-  <div class="card table">
-    <div class="inner">
-      <div class="grid head"><span>Company</span><span>Symbol</span><span>Type</span><span>Current stage</span><span>Price</span><span>Size</span><span><button class="sort" type="button" id="sortMcap" aria-label="Sort by % of market cap">% of mcap <span id="sortIcon" aria-hidden="true">↕</span></button></span><span><button class="sort" type="button" id="sortRank" aria-label="Sort by strength">Strength <span id="rankIcon" aria-hidden="true">↕</span></button></span><span>Business</span><span>Premium at announcement</span><span>Who's buying</span><span>Last update</span><span></span></div>
-      <div id="list"></div>
-    </div>
-  </div>
-  <p class="small">Premium at announcement = deal price vs the closing price on the trading day before the first filing. % of mcap = deal size vs market cap on that same day (approx.: uses today's NSE share count). Strength = 3-month return ranked 1–99 against all NSE stocks (99 = strongest, splits and bonuses adjusted); "last fall" compares the stock with the Nifty 500 from the market's high to its low. Rights issues are not adjusted. "CMP now" compares the latest close with the deal price. Data from NSE filings, read by AI; check the filing before acting on any number.</p>
-  <p class="small" id="bizNote">Business = company results filed with NSE, consolidated where filed. Sales and profit compare the last 12 months with the 12 before; debt is borrowings as filed in the latest balance sheet (March or September) against a year earlier, and can miss items filed elsewhere, such as under trade payables. "Sales rising" = sales up 15%+ and the latest quarter up 10%+. "Turnaround" = loss to profit. "Debt falling" = down 20%+. "Building capacity" = plant under construction is 15%+ of existing plant and up 25%+. These labels are plain rules and have not been tested on past results. Companies that file in the bank or lender format are not covered (a few ordinary companies do, such as Westlife). Burst = big up-days over 3 years (5–10% × 0.2, 10–19% × 0.5, 19%+ × 2): how explosive, in both directions, not how good.</p>
-  <p class="small">"Priced earlier" = no board notice or approval is on record, so the price was set before the first filing we have and a premium would mislead. "Check price" = premium above +60% or below −50%: it can be real, a special deal, or a misread number.</p>
-  </div>
+  <div class="card list" id="list"></div>
+  <p class="small" id="left" hidden></p>
 
-  <div class="view" id="insiderView" role="tabpanel" hidden>
-    <div class="card bar">
-      <div class="row">
-        <span class="lbl">Bought in the last</span>
-        <button class="chip" type="button" data-ip="30">1 month</button>
-        <button class="chip" type="button" data-ip="90">3 months</button>
-        <button class="chip" type="button" data-ip="365">12 months</button>
-      </div>
-      <div class="stats">
-        <div class="stat"><b id="iStrong" style="color:var(--done-ink)">0</b><span>Strong insider buying</span></div>
-        <div class="stat"><b id="iNet">0</b><span>Net insider buying</span></div>
-        <div class="stat"><b id="iScan" style="color:var(--blue)">0</b><span>In my scans</span></div>
-      </div>
-    </div>
-    <div class="row">
-      <button class="chip" type="button" data-il="buying">Net buying</button>
-      <button class="chip" type="button" data-il="strong">Strong only</button>
-      <button class="chip" type="button" data-il="all">All</button>
-      <button class="chip" type="button" id="iRankBtn" aria-pressed="false">Strong price now</button>
-      <button class="chip" type="button" id="iHeldBtn" aria-pressed="false">Held up in last fall</button>
-      <button class="chip" type="button" id="iCheapBtn" aria-pressed="false">Below their price</button>
-      <button class="chip" type="button" id="iScanBtn" aria-pressed="false">In my scans</button>
-      <label class="search">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="iq" placeholder="Company, symbol or person" aria-label="Search company, symbol or person">
-      </label>
-    </div>
-    <div class="top">
-      <span style="font-size:14px;color:var(--muted)"><strong style="color:var(--ink)" id="iCount">0 companies</strong> match</span>
-      <div class="row">
-        <button class="btn primary" type="button" id="iCopy">Copy symbols</button>
-        <button class="btn" type="button" id="iCsv">Table as CSV</button>
-      </div>
-    </div>
-    <div class="card table"><div class="inner">
-      <div class="igrid head"><span>Company</span><span>Symbol</span><span>Signal (12 months)</span>
-        <span><button class="sort" type="button" data-is="net_cr">Net bought <span aria-hidden="true"></span></button></span>
-        <span><button class="sort" type="button" data-is="pct">% of co. <span aria-hidden="true"></span></button></span>
-        <span><button class="sort" type="button" data-is="buyers">Buyers <span aria-hidden="true"></span></button></span>
-        <span><button class="sort" type="button" data-is="last_buy">Last buy <span aria-hidden="true"></span></button></span>
-        <span><button class="sort" type="button" data-is="vs">Avg price vs now <span aria-hidden="true"></span></button></span>
-        <span><button class="sort" type="button" data-is="rank">Strength <span aria-hidden="true"></span></button></span>
-        <span><button class="sort" type="button" data-is="sales">Business <span aria-hidden="true"></span></button></span>
-        <span><button class="sort" type="button" data-is="burst">Burst <span aria-hidden="true"></span></button></span><span>Red flags</span><span></span></div>
-      <div id="iList"></div>
-    </div></div>
-    <p class="small" id="iMeta"></p>
-    <p class="small">Counts market purchases by promoters, directors, key managers, their families and employee trusts (a trust's own sales cancel only its own buying). Employee schemes, gifts, transfers between insiders (including a same-day sale and purchase of the same shares inside the family) and off-market deals are left out. "Net insider buying" = insiders' selling is no more than a quarter of their buying over 12 months. "Strong" = that, plus promoters and family bought ₹1 Cr or more and there were at least 3 buyers. NSE does not say whose relative a "family" buyer is, so some may be employees' families. "Big-stake list" purchases come from a second NSE list without rupee values, so they are shown but not added up. Past results for these signals tilt the odds only: about half of such stocks beat the Nifty 500 over 3 years.</p>
-  </div>
+  <p class="small"><strong>How the list works.</strong> It covers companies with insider buying, or buybacks and preferential issues in the last 2 years, because activity is one of your three pillars. The search box finds any NSE stock. SME companies report half-yearly, so their checks use half-years, and they can be very hard to buy or sell. Their buybacks and preferential issues are not read yet. Price strength, growing fundamentals and activity (insiders and deals) each count for a third of the score, out of 100. A filled dot is something going right; a dotted one has no data. You choose how many price and growth dots are needed (two each to start with). Activity is one dot: net insider buying that adds up to 0.05% of market cap or more over 12 months (all insiders together), a buyback, or an issue promoters take part in. It rejects any with a negative operating profit over the last 12 months. Monthly and Quarterly use calendar periods: rank moves compare with the month or quarter before, and the current list is otherwise the same in both. Past lists use only what was public on that day. For past lists, market cap uses that day's price and today's number of shares. Before about August 2026 some buybacks and promoter issues may be missing from past lists, burst and linearity are not worked out, and "since then" runs to the date shown. The limits are plain rules and have not been tested on past results. Burst and linearity are add-ons and do not score.</p>
+  <p class="small">Insider buying counts market purchases by promoters, directors, key managers, their families and employee trusts. "Net" = selling was no more than a quarter of buying over 12 months; "strong" = also ₹1 Cr+ by promoters and family, and 3+ buyers. Deals that earn the activity dot = a buyback, or an issue promoters take part in and not paid in shares or assets, in the last 12 months; a subsidiary's own deals do not count. Strength = 3-month return ranked 1–99 against NSE stocks. Linearity = average gap of the 10-day over the 65-day average price, on days above the 65-day, over 3 years. Deal details are read by Gemini from NSE filings: check the filing before acting on any number.</p>
+  <p class="small" id="bizNote">Business = company results filed with NSE, consolidated where filed. Sales and profit compare the last 12 months with the 12 before; debt is borrowings as filed in the latest balance sheet (March or September) against a year earlier, and can miss items filed elsewhere, such as under trade payables. "Sales rising" = sales up 15%+ and the latest quarter up 10%+. "Turnaround" = loss to profit. "Debt falling" = down 20%+. "Building capacity" = plant under construction is 15%+ of existing plant and up 25%+. These labels are plain rules and have not been tested on past results. Companies that file in the bank or lender format are not covered (a few ordinary companies do, such as Westlife). Red flag "Operating profit down 25%+" compares the last 12 months with the 12 before. Burst = big up-days over 3 years (5–10% × 0.2, 10–19% × 0.5, 19%+ × 2): how explosive, in both directions, not how good.</p>
 </div>
 
 <script src="data/events.js"></script>
@@ -250,8 +204,6 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
-  var st = { period: store.get("period", "7"), type: "all", promo: false, held: false, strong: false, scanOnly: false, q: "", open: null, sort: null, sortBy: "mcap",
-             from: store.get("from", ""), to: store.get("to", "") };
   var scans = new Set(store.get("scans", []));
   var $ = function (id) { return document.getElementById(id); };
 
@@ -282,7 +234,7 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
   var PX = BD.px || {};
   var FL = [["Size and liquidity", [["mcap", "Market cap (₹ Cr)"], ["adv50", "50-day avg traded (₹ Cr)"]]],
     ["Growth, 12 months (%)", [["sales_g", "Sales"], ["op_g", "EBITDA"], ["pat_g", "Net profit"]]],
-    ["Growth, latest quarter (%)", [["q_sales_g", "Sales"], ["q_op_g", "EBITDA"], ["q_pat_g", "Net profit"]]],
+    ["Growth, latest quarter or half-year (%)", [["q_sales_g", "Sales"], ["q_op_g", "EBITDA"], ["q_pat_g", "Net profit"]]],
     ["Growth, 3 years (% a year)", [["sales_3y", "Sales"], ["pat_3y", "Net profit"]]],
     ["Margins and returns (%)", [["margin", "OPM"], ["margin_chg", "OPM change (points)"], ["roe", "ROE"], ["roce", "ROCE"], ["roce_chg", "ROCE change (points)"]]],
     ["Safety", [["de", "Debt to equity"], ["debt_g", "Debt change, 1 year (%)"], ["icov", "Interest cover (times)"], ["cash_ratio", "Cash flow / profit, 2 yrs (%)"]]],
@@ -321,7 +273,7 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     }
     document.querySelectorAll("#fGroups input").forEach(function (i) { i.classList.toggle("on", i.value !== ""); });
   }
-  function fChange(inputs) { fDraw(inputs); render(); iRender(); }
+  function fChange(inputs) { fDraw(inputs); render(); }
   function fBuild() {
     FL.forEach(function (g) {
       var box = h("div", { class: "fg" }, [h("b", { text: g[0] })]);
@@ -396,7 +348,7 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     if (!b) return ml ? h("div", { class: "col", style: "flex:1 1 100%;min-width:0" }, [h("span", { class: "cap", text: "Size and price" }), h("p", { class: "note", style: "margin-top:0", text: ml + "." })]) : null;
     var col = h("div", { class: "col", style: "flex:1 1 100%;min-width:0" }, [h("span", { class: "cap", text: "Business, ₹ Cr (" + (b.cons ? "consolidated" : "standalone") + ", results to " + qName(b.last) + ", filed " + fmtDate(b.filed) + ")" })]);
     var row = function (lab, list, f) { return [lab].concat(list.map(f)); };
-    col.appendChild(tbl(["Quarter"].concat(b.quarters.map(function (q) { return qName(q.q); })), [
+    col.appendChild(tbl([b.half ? "Half-year to" : "Quarter"].concat(b.quarters.map(function (q) { return qName(q.q); })), [
       row("Sales", b.quarters, function (q) { return n(q.sales); }), row("Operating profit", b.quarters, function (q) { return n(q.op); }),
       row("Margin", b.quarters, function (q) { return m(q.op, q.sales); }), row("Net profit", b.quarters, function (q) { return n(q.pat); })]));
     if (b.years.length) {
@@ -415,64 +367,6 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
         if (ml) col.appendChild(h("p", { class: "note", text: ml + "." }));
     col.appendChild(h("p", { class: "note" }, [t.join(" ") + " ", b.url ? h("a", { href: b.url, target: "_blank", rel: "noopener", text: "Latest results file" }) : null]));
     return col;
-  }
-
-  function range() {
-    var today = new Date();
-    if (st.period === "custom") {
-      return [st.from || "0000-00-00", st.to || iso(today)];
-    }
-    var f = new Date(today); f.setDate(f.getDate() - Number(st.period) + 1);
-    return [iso(f), iso(today)];
-  }
-  var inR = function (d, r) { return d && d >= r[0] && d <= r[1]; };
-
-  function filtered() {
-    var r = range(), q = st.q.trim().toLowerCase();
-    return EVENTS.filter(function (e) {
-      if (!e.steps.some(function (s) { return inR(s.date, r); })) return false;
-      if (st.type !== "all" && e.kind !== st.type) return false;
-      if (st.promo && !e.promoter) return false;
-      if (st.held && !(lastFall(e) && lastFall(e).during > 0)) return false;
-      if (st.strong && !(e.rs && e.rs.rank >= 70)) return false;
-      if (st.scanOnly && !scans.has(e.symbol)) return false;
-      if (!fOk(e.symbol)) return false;
-      if (q && e.company.toLowerCase().indexOf(q) < 0 && e.symbol.toLowerCase().indexOf(q) < 0) return false;
-      return true;
-    }).sort(function (a, b) {
-      if (st.sort) {
-        var val = function (e) { return st.sortBy === "rank" ? (e.rs ? e.rs.rank : null) : e.size_pct_mcap; }, x = val(a), y = val(b);
-        if (x == null || y == null) { if (x != null) return -1; if (y != null) return 1; }   // blanks last
-        else if (x !== y) return st.sort === "asc" ? x - y : y - x;
-      }
-      return a.last_date < b.last_date ? 1 : -1;
-    });
-  }
-
-  function stats(list) {
-    var r = range(), n = 0, p = 0, d = 0, s = 0;
-    list.forEach(function (e) {
-      if (inR(e.first_date, r)) n++;
-      if (e.steps.slice(1).some(function (x) { return inR(x.date, r); })) p++;
-      if (inR(e.done_date, r)) d++;
-      if (scans.has(e.symbol)) s++;
-    });
-    $("sNew").textContent = n; $("sProg").textContent = p; $("sDone").textContent = d; $("sScan").textContent = s;
-  }
-
-  function premCell(e) {
-    var cls = e.prem_ann == null ? "na" : e.prem_ann >= 0 ? "pos" : "neg";
-    var sub = e.subsidiary ? "Subsidiary's own price" : e.cmp_vs_price == null ? (e.price ? "CMP not available" : "Awaiting price") : "CMP now " + pct(e.cmp_vs_price) + " vs price";
-    return h("span", { style: "display:flex;flex-direction:column;gap:2px" }, [e.priced_earlier ? h("span", { class: "pill warn", style: "align-self:flex-start", text: "Priced earlier" }) : h("span", { class: cls, text: pct(e.prem_ann) }),
-      e.check_price ? h("span", { class: "pill warn", style: "align-self:flex-start", text: "Check price" }) : null, h("span", { class: "small", text: sub })]);
-  }
-
-  function rsCell(e) {
-    var r = e.rs, f = lastFall(e);
-    if (!r || r.rank == null) return h("span", { class: "na", text: "—" });
-    return h("span", { style: "display:flex;flex-direction:column;gap:2px;align-items:flex-start" }, [
-      h("span", { class: "mc" + (r.rank >= 70 ? " big" : ""), text: String(r.rank) }),
-      h("span", { class: "small", text: f && f.during != null ? "Last fall " + pct(f.during) + " vs mkt" : "Last fall: no data" })]);
   }
 
   function rsTable(e) {
@@ -536,6 +430,9 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
       if (e.amount_used_cr && e.size_cr) notes.push(inr(e.amount_used_cr, 1) + " Cr used of " + inr(e.size_cr, 1) + " Cr.");
       if (e.record_date) notes.push("Record date " + fmtDate(e.record_date) + ".");
     }
+    if (e.prem_ann != null) notes.push("Price was " + pct(e.prem_ann) + " vs the close before the first filing.");
+    if (e.cmp_vs_price != null) notes.push("Price now is " + pct(e.cmp_vs_price) + " vs the deal price.");
+    if (e.size_pct_mcap != null) notes.push("Deal size " + mcapPct(e.size_pct_mcap) + " of market cap.");
     if (e.ref_close) notes.push("Close before first filing: " + inr(e.ref_close) + ". Latest close: " + inr(e.cmp) + ".");
     if (e.mcap_cr) notes.push("Market cap at announcement ≈ " + inr(e.mcap_cr, 0) + " Cr (approx.).");
     if (e.kind === "preferential" && e.dilution_pct != null) notes.push("Dilution ≈ " + mcapPct(e.dilution_pct) + " of existing shares.");
@@ -546,56 +443,7 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     if (e.check_price) notes.push("Unusual premium: check the price in the filing.");
     if (e.split_since) notes.push("Split, bonus or demerger since: " + (e.prem_ann == null && !e.subsidiary ? "some comparisons are left blank." : "comparisons are adjusted; prices shown are as filed."));
     if (notes.length) col.appendChild(h("p", { class: "note", text: notes.join(" ") }));
-    var rt = rsTable(e); if (rt) col.appendChild(rt);
     return col;
-  }
-
-  function render() {
-    document.querySelectorAll("[data-period]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.period === st.period)); });
-    document.querySelectorAll("[data-type]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.type === st.type)); });
-    $("promoBtn").setAttribute("aria-pressed", String(st.promo));
-    $("heldBtn").setAttribute("aria-pressed", String(st.held));
-    $("strongBtn").setAttribute("aria-pressed", String(st.strong));
-    $("scanOnlyBtn").setAttribute("aria-pressed", String(st.scanOnly));
-    $("custom").hidden = st.period !== "custom";
-    [["mcap", "sortMcap", "sortIcon"], ["rank", "sortRank", "rankIcon"]].forEach(function (x) {
-      var dir = st.sortBy === x[0] ? st.sort : null;
-      $(x[2]).textContent = dir === "desc" ? "↓" : dir === "asc" ? "↑" : "↕";
-      if (dir) $(x[1]).setAttribute("data-dir", dir); else $(x[1]).removeAttribute("data-dir");
-    });
-
-    var list = filtered();
-    stats(list);
-    $("count").textContent = list.length + (list.length === 1 ? " event" : " events");
-    var box = $("list"); box.textContent = "";
-    if (!list.length) { box.appendChild(h("div", { class: "empty", text: EVENTS.length ? "Nothing matches this period and these filters." : "No data yet. Run the tracker once to fill this in." })); }
-    list.forEach(function (e) {
-      var open = st.open === e.id;
-      var row = h("button", { type: "button", "aria-expanded": String(open), onclick: function () { st.open = open ? null : e.id; render(); } }, [
-        h("span", { class: "grid" }, [
-          h("span", { style: "display:flex;flex-direction:column;gap:2px" }, [h("span", { class: "name", text: e.company }), scans.has(e.symbol) ? h("span", { class: "scan", text: "In my scans" }) : null, insTag(e.symbol)]),
-          h("span", { class: "sym", text: e.symbol }),
-          h("span", { style: "font-size:14px", text: (e.kind === "buyback" ? "Buyback · " : "Preferential · ") + e.subtype }),
-          h("span", {}, [h("span", { class: "pill " + e.status, text: e.stage })]),
-          h("span", { style: "font-size:14px;font-weight:600", text: e.price == null ? "TBA" : (e.kind === "buyback" && e.subtype === "Open market" ? "Up to " : "") + inr(e.price) }),
-          h("span", { style: "display:flex;flex-direction:column;gap:3px;align-items:flex-start;font-size:14px" }, [
-            h("span", { text: e.size_cr == null ? "TBA" : inr(e.size_cr, 1) + " Cr" }),
-            e.subsidiary ? h("span", { class: "pill warn", text: "By subsidiary" }) : null,
-            e.payment === "noncash" ? h("span", { class: "pill warn", text: "Not cash" }) : e.payment === "mixed" ? h("span", { class: "pill warn", text: "Part cash" }) : null]),
-          h("span", {}, [h("span", { class: "mc" + (e.size_pct_mcap >= 10 ? " big" : ""), text: mcapPct(e.size_pct_mcap) })]),
-          rsCell(e),
-          bizCell(e.symbol),
-          premCell(e),
-          h("span", {}, [h("span", { class: "pill" + (e.promoter ? " promo" : ""), text: e.buyer })]),
-          h("span", { class: "small", style: "font-size:13px", text: fmtDate(e.last_date) }),
-          (function () { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("width", "18"); s.setAttribute("height", "18"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "chev"); var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", "M6 9l6 6 6-6"); s.appendChild(p); return s; })()
-        ])
-      ]);
-      var wrap = h("div", { class: "ev" + (open ? " open" : "") }, [row]);
-      if (open) wrap.appendChild(h("div", { class: "detail" }, [bizPanel(e.symbol), timeline(e), side(e)]));
-      box.appendChild(wrap);
-    });
-    return list;
   }
 
   function syms(list) { var seen = new Set(); return list.map(function (e) { return e.symbol; }).filter(function (s) { if (seen.has(s)) return false; seen.add(s); return true; }); }
@@ -608,50 +456,12 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     var a = h("a", { href: URL.createObjectURL(new Blob([text], { type: type })), download: name });
     document.body.appendChild(a); a.click(); a.remove();
   }
-  function csv(list) {
-    var cols = ["company", "symbol", "kind", "subtype", "stage", "price", "size_cr", "size_pct_mcap", "mcap_cr", "dilution_pct", "payment", "subsidiary", "strength_rank", "vs_index_3m", "fall_before", "fall_during", "fall_after", "sales_growth", "profit_growth", "debt_change", "business_labels", "business_flags", "prem_ann", "priced_earlier", "check_price", "cmp", "cmp_vs_price", "buyer", "first_date", "last_date", "floor_price", "progress_pct"];
-    var esc = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    return [cols.join(",")].concat(list.map(function (ev) {
-      var f = lastFall(ev) || {}, z = BIZ[ev.symbol] || { tags: [], flags: [] }, e = Object.assign({}, ev, { sales_growth: z.sales_g, profit_growth: z.pat_g, debt_change: z.debt_g, business_labels: z.tags.join("; "), business_flags: z.flags.join("; "), strength_rank: ev.rs && ev.rs.rank, vs_index_3m: ev.rs && ev.rs.now, fall_before: f.before, fall_during: f.during, fall_after: f.after });
-      return cols.map(function (c) { return esc(e[c]); }).join(","); })).join("\n");
-  }
-
-  // ---- insider view ----
   var INS = (DATA.insider && DATA.insider.rows) || [], INSBY = {};
   INS.forEach(function (e) { INSBY[e.symbol] = e; });
-  var it = { view: store.get("view", "deals"), p: store.get("ip", "90"), lvl: "buying", rank: false, held: false, cheap: false, scan: false, q: "", open: null, sort: "net_cr", dir: "desc" };
   var LV = { strong: ["strong", "Strong buying"], net: ["net", "Net buying"], mixed: ["", "Buying and selling"], selling: ["warn", "Sold more than bought"] };
   var GRP = { promoter: "Promoter", family: "Family", director: "Director", kmp: "Key manager", trust: "Employee trust", staff: "Staff" };
   var SIDE = { buy: "Bought", sell: "Sold", pledge: "Pledged", invoked: "Pledge invoked" };
 
-  function insTag(sym) {
-    var e = INSBY[sym], y = e && e.periods["365"];
-    if (!e || (e.level !== "strong" && e.level !== "net")) return null;
-    return h("span", { style: "margin-top:2px" }, [h("span", { class: "pill " + LV[e.level][0], style: "padding:2px 8px;font-size:11px", text: "Insiders bought " + inr(y.net_cr, y.net_cr < 1 ? 2 : 1) + " Cr" })]);
-  }
-  function iVs(e) { var a = e.periods[it.p].avg; return a && e.cmp ? Math.round((e.cmp / a - 1) * 1000) / 10 : null; }
-  function iVal(e, k) { var s = e.periods[it.p]; return k === "vs" ? iVs(e) : k === "rank" ? (e.rs ? e.rs.rank : null) : k === "sales" ? (BIZ[e.symbol] ? BIZ[e.symbol].sales_g : null) : k === "burst" ? BURST[e.symbol] : s[k]; }
-  function iFiltered() {
-    var q = it.q.trim().toLowerCase();
-    return INS.filter(function (e) {
-      var s = e.periods[it.p];
-      if (!(s.buy_cr > 0 || s.big_stake > 0)) return false;
-      if (it.lvl === "strong" && e.level !== "strong") return false;
-      if (it.lvl === "buying" && e.level !== "strong" && e.level !== "net") return false;
-      if (it.rank && !(e.rs && e.rs.rank >= 70)) return false;
-      if (it.held && !(lastFall(e) && lastFall(e).during > 0)) return false;
-      if (it.cheap && !(iVs(e) != null && iVs(e) < 0)) return false;
-      if (it.scan && !scans.has(e.symbol)) return false;
-      if (!fOk(e.symbol)) return false;
-      if (q && e.company.toLowerCase().indexOf(q) < 0 && e.symbol.toLowerCase().indexOf(q) < 0 &&
-          !e.trades.some(function (t) { return (t.who || "").toLowerCase().indexOf(q) >= 0; })) return false;
-      return true;
-    }).sort(function (a, b) {
-      var x = iVal(a, it.sort), y = iVal(b, it.sort);
-      if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
-      return x === y ? 0 : ((x < y) === (it.dir === "asc") ? -1 : 1);
-    });
-  }
   function iTrades(e) {
     var t = h("div", { class: "mini scroll" }, [h("div", { class: "r tr h" }, ["Date", "Who", "What", "Shares", "₹ Cr", "Price", "Filing"].map(function (x) { return h("span", { text: x }); }))]);
     e.trades.forEach(function (x) {
@@ -672,85 +482,254 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     var y = e.periods["365"], n = ["12 months: bought " + inr(y.buy_cr, 2) + " Cr, sold " + inr(y.sell_cr, 2) + " Cr. Promoters and family bought " + inr(y.promoter_cr, 2) + " Cr. " + y.buyers + (y.buyers === 1 ? " buyer." : " buyers.")];
     if (y.big_stake) n.push("The big-stake list also shows " + y.big_stake + (y.big_stake === 1 ? " purchase" : " purchases") + " (about " + y.big_stake_pct + "% of the company), not added up.");
     if (y.pledges) n.push(y.pledges + (y.pledges === 1 ? " new pledge filing." : " new pledge filings."));
-    var deals = EVENTS.filter(function (d) { return d.symbol === e.symbol; });
-    if (deals.length) n.push("Also in Deals: " + deals.slice(0, 3).map(function (d) { return (d.kind === "buyback" ? "buyback" : "preferential issue") + " (" + fmtDate(d.last_date) + ")"; }).join(", ") + ".");
     var col = h("div", { class: "col" }, [h("span", { class: "cap", text: "Summary" }), h("p", { class: "note", style: "margin-top:0", text: n.join(" ") })]);
-    var rt = rsTable(e); if (rt) col.appendChild(rt);
     return col;
   }
-  function iRender() {
-    document.querySelectorAll("[data-view]").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.view === it.view)); });
-    $("dealsView").hidden = it.view !== "deals"; $("insiderView").hidden = it.view !== "insider";
-    document.querySelectorAll("[data-ip]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.ip === it.p)); });
-    document.querySelectorAll("[data-il]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.il === it.lvl)); });
-    document.querySelectorAll("[data-is]").forEach(function (b) {
-      var on = b.dataset.is === it.sort; b.querySelector("span").textContent = on ? (it.dir === "desc" ? "↓" : "↑") : "↕";
-      if (on) b.setAttribute("data-dir", it.dir); else b.removeAttribute("data-dir");
+  // ---- one list ----
+  var RKD = DATA.rank || {}, RK = RKD.rows || {}, NM = (DATA.rank && DATA.rank.names) || {};
+  var DEALS = {};
+  EVENTS.forEach(function (e) { (DEALS[e.symbol] = DEALS[e.symbol] || []).push(e); });
+  var SME = new Set(DATA.sme || []);
+  var OTH = "none", RSX = {};          // other NSE stocks: none / loading / ready / failed
+  function loadOthers(then) {
+    if (OTH === "ready") { if (then) then(); return; }
+    if (OTH === "loading") return;
+    OTH = "loading";
+    var s = document.createElement("script");
+    s.src = "data/others.js?v=" + encodeURIComponent(DATA.generated_at || "");
+    if (location.protocol === "file:") s.src = "data/others.js";
+    s.onload = function () {
+      var o = window.TRACKER_OTHERS || {}, b = o.business || {};
+      [[b.rows, BIZ], [b.kinds, BKIND], [b.burst, BURST], [b.px, PX]].forEach(function (x) { Object.keys(x[0] || {}).forEach(function (k) { if (!(k in x[1])) x[1][k] = x[0][k]; }); });
+      (o.insider || []).forEach(function (e) { if (!INSBY[e.symbol]) INSBY[e.symbol] = e; });
+      Object.keys(o.rank || {}).forEach(function (k) { if (RK[k]) return; var r = o.rank[k]; r.other = true; RK[k] = r; if (r.rs) RSX[k] = r.rs; CO.push(r); });
+      OTH = "ready"; if (then) then(); else render();
+    };
+    s.onerror = function () { OTH = "failed"; render(); };
+    document.head.appendChild(s);
+  }
+  var CO = Object.keys(RK).map(function (s) { return RK[s]; });
+  var PN = [["price", "Price"], ["growth", "Growth"], ["activity", "Activity"]];
+  var st = { k: store.get("k", "m"), all: false, act: "all", every: false, board: "", within: "", sort: "score", q: "", scan: false, open: null };
+  if (st.k !== "m" && st.k !== "q") st.k = "m";
+  st.per = "";                                   // "" = the current month or quarter, else "2026-10" (a quarter's last month)
+  st.min = store.get("mins", [2, 2, 1]);
+  if (!Array.isArray(st.min) || st.min.length !== 3) st.min = [2, 2, 1];
+  st.min = st.min.map(function (v, i) { v = Number(v); return v >= 0 && v <= [4, 5, 1][i] ? v : 2; });
+  st.min[2] = 1;                                 // activity is one dot and always needed, so there is nothing to choose
+  var PAST = {}, PLOAD = {}, POS = {}, WAS = {}, HASPREV = false;
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function perName(key, k) { var y = key.slice(0, 4), m = Number(key.slice(5)); return k === "q" ? MON[m - 3] + "–" + MON[m - 1] + " " + y : MON[m - 1] + " " + y; }
+  var TODAY = RKD.today || (DATA.generated_at || "2026-01-01").slice(0, 10);
+  function curName() { var m = Number(TODAY.slice(5, 7)), q = Math.ceil(m / 3) * 3; return perName(TODAY.slice(0, 5) + (st.k === "q" ? (q < 10 ? "0" : "") + q : TODAY.slice(5, 7)), st.k) + " so far"; }
+  function perList() { return (RKD.past || []).filter(function (x) { return st.k === "m" || Number(x.slice(5)) % 3 === 0; }).slice().reverse(); }
+  function loadPast(key) {
+    if (PAST[key] || PLOAD[key] === "loading") return;
+    PLOAD[key] = "loading";
+    var s = document.createElement("script");
+    s.src = "data/past/" + key + ".js" + (location.protocol === "file:" ? "" : "?v=" + encodeURIComponent(DATA.generated_at || ""));
+    s.onload = function () { PAST[key] = (window.TRACKER_PAST || {})[key]; PLOAD[key] = PAST[key] ? "ready" : "failed"; render(); };
+    s.onerror = function () { PLOAD[key] = "failed"; render(); };
+    document.head.appendChild(s);
+  }
+  function rowsNow() {                            // the companies of the period being looked at
+    if (!st.per) return CO;
+    var x = PAST[st.per];
+    if (!x) return [];
+    return Object.keys(x.rows).map(function (s) { return x.rows[s]; }).filter(function (r) { return r.by[st.k]; });
+  }
+  var LEN = [4, 5, 1];
+  function fromBits(b) {
+    var n = [0, 0, 0], i = 0;
+    LEN.forEach(function (l, p) { for (var j = 0; j < l; j++) n[p] += b.charAt(i++) === "1" ? 1 : 0; });
+    return { n: n, score: Math.round((n[0] / 4 + n[1] / 5 + n[2]) / 3 * 1000) / 10, out: b.charAt(10) === "x" };
+  }
+  function passes(n) { return n[0] >= st.min[0] && n[1] >= st.min[1] && n[2] >= st.min[2]; }
+  function place(list) {                          // [{s, n, score}] -> {symbol: rank}
+    var mn = function (a) { return Math.min(a[0], a[1], a[2]); }, sm = function (a) { return a[0] + a[1] + a[2]; }, o = {};
+    list.sort(function (a, b) { return b.score - a.score || mn(b.n) - mn(a.n) || sm(b.n) - sm(a.n) || (a.s < b.s ? -1 : 1); }).forEach(function (x, i) { o[x.s] = i + 1; });
+    return o;
+  }
+  function compute() {
+    var rows = rowsNow().filter(function (r) { return !r.other; });
+    POS = place(rows.filter(function (r) { return !r.reject && passes(r.by[st.k].n); }).map(function (r) { return { s: r.s, n: r.by[st.k].n, score: r.by[st.k].score }; }));
+    var prev = st.per ? (PAST[st.per] && PAST[st.per].prev ? PAST[st.per].prev[st.k] : {}) : (RKD.prev || {})[st.k] || {};
+    HASPREV = !!prev && Object.keys(prev).length > 0;
+    var pl = [], bits = {};
+    Object.keys(prev || {}).forEach(function (s) { var f = fromBits(prev[s]); bits[s] = prev[s]; if (!f.out && passes(f.n)) pl.push({ s: s, n: f.n, score: f.score }); });
+    WAS = place(pl);
+    rows.forEach(function (r) {
+      var x = r.by[st.k], b = bits[r.s];
+      x.rank = POS[r.s] || null; x.was = WAS[r.s] || 0; x["new"] = HASPREV && !x.was; x.gain = []; x.lost = [];
+      if (!b) return;
+      var i = 0;
+      PN.forEach(function (p) { x.t[p[0]].forEach(function (v, j) { var o = b.charAt(i++) === "1", now = !!v; if (now && !o) x.gain.push(NM[p[0]][j]); if (!now && o) x.lost.push(NM[p[0]][j]); }); });
     });
-    [["iRankBtn", "rank"], ["iHeldBtn", "held"], ["iCheapBtn", "cheap"], ["iScanBtn", "scan"]].forEach(function (x) { $(x[0]).setAttribute("aria-pressed", String(it[x[1]])); });
-    var list = iFiltered(), n = function (f) { return list.filter(f).length; };
-    $("iStrong").textContent = n(function (e) { return e.level === "strong"; });
-    $("iNet").textContent = n(function (e) { return e.level === "net"; });
-    $("iScan").textContent = n(function (e) { return scans.has(e.symbol); });
-    $("iCount").textContent = list.length + (list.length === 1 ? " company" : " companies");
-    var box = $("iList"); box.textContent = "";
-    if (!list.length) box.appendChild(h("div", { class: "empty", text: INS.length ? "No company matches this period and these filters." : "No insider data yet." }));
-    list.forEach(function (e) {
-      var s = e.periods[it.p], y = e.periods["365"], open = it.open === e.symbol, vs = iVs(e), lv = LV[e.level] || ["", "Big-stake list only"];
-      var flags = [];
-      if (s.sell_cr > 0) flags.push("Sold " + inr(s.sell_cr, s.sell_cr < 1 ? 2 : 1) + " Cr");
-      if (s.pledges) flags.push(s.pledges === 1 ? "New pledge" : s.pledges + " new pledges");
-      if (BIZ[e.symbol]) flags = flags.concat(BIZ[e.symbol].flags);
-      var row = h("button", { type: "button", "aria-expanded": String(open), onclick: function () { it.open = open ? null : e.symbol; iRender(); } }, [h("span", { class: "igrid" }, [
-        h("span", { style: "display:flex;flex-direction:column;gap:2px" }, [h("span", { class: "name", text: e.company }), scans.has(e.symbol) ? h("span", { class: "scan", text: "In my scans" }) : null]),
-        h("span", { class: "sym", text: e.symbol }),
-        h("span", { style: "display:flex;flex-direction:column;gap:3px;align-items:flex-start" }, [h("span", { class: "pill " + lv[0], text: lv[1] }), y.trust_only ? h("span", { class: "small", text: "Employee trust only" }) : null]),
-        h("span", { style: "display:flex;flex-direction:column;gap:2px" }, [h("span", { class: s.net_cr < 0 ? "neg" : "", style: "font-size:14px;font-weight:600", text: s.buy_cr || s.sell_cr ? (s.net_cr < 0 ? "−" : "") + inr(Math.abs(s.net_cr), Math.abs(s.net_cr) < 1 ? 2 : 1) + " Cr" : "—" }),
-          s.big_stake ? h("span", { class: "small", text: "+ " + s.big_stake + " in big-stake list" }) : null]),
-        h("span", { class: "mc" + (s.pct >= 1 ? " big" : ""), style: "justify-self:start", text: s.pct == null || !s.buy_cr ? "—" : s.pct.toFixed(2) + "%" }),
-        h("span", { style: "font-size:14px", text: s.buyers || "—" }),
-        h("span", { class: "small", style: "font-size:13px", text: fmtDate(s.last_buy) }),
-        h("span", { style: "display:flex;flex-direction:column;gap:2px" }, [h("span", { style: "font-size:14px", text: inr(s.avg) }), h("span", { class: "small " + sgn(vs), style: "font-size:12px", text: vs == null ? "" : "Now " + pct(vs) })]),
-        rsCell(e),
-        bizCell(e.symbol),
-        h("span", { style: "font-size:14px", text: BURST[e.symbol] == null ? "—" : BURST[e.symbol].toFixed(1) }),
-        h("span", { style: "display:flex;flex-direction:column;gap:3px;align-items:flex-start" }, flags.length ? flags.map(function (f) { return h("span", { class: "pill warn", text: f }); }) : [h("span", { class: "small", text: "None" })]),
-        h("span", { class: "chev", "aria-hidden": "true", text: "▾" })])]);
-      var wrap = h("div", { class: "ev" + (open ? " open" : "") }, [row]);
-      if (open) wrap.appendChild(h("div", { class: "detail" }, [bizPanel(e.symbol), iTrades(e), iSide(e)]));
+  }
+  function drawPeriods() {
+    var sel = $("per"), list = perList(), want = [""].concat(list).join("|") + st.k;
+    if (sel.dataset.have !== want) {
+      sel.textContent = "";
+      [""].concat(list).forEach(function (x) { sel.appendChild(h("option", { value: x, text: x ? perName(x, st.k) : curName() })); });
+      sel.dataset.have = want;
+    }
+    sel.value = st.per;
+  }
+  function buildMins() {
+    PN.slice(0, 2).forEach(function (p, i) {
+      var sel = h("select", { class: "date", "aria-label": "At least this many " + p[1] + " dots", onchange: function (ev) { st.min[i] = Number(ev.target.value); store.set("mins", st.min); render(); } });
+      for (var n = 0; n <= LEN[i]; n++) sel.appendChild(h("option", { value: String(n), text: n + " of " + LEN[i] }));
+      sel.value = String(st.min[i]);
+      $("mins").appendChild(h("label", { class: "small" }, [p[1] + " ", sel]));
+    });
+  }
+  var cur = function (r) { return r.by[st.k]; };
+  var rsOf = function (s) { return (INSBY[s] && INSBY[s].rs) || (DEALS[s] && DEALS[s][0].rs) || RSX[s] || null; };
+  var netOf = function (s) { var i = INSBY[s]; return i && i.periods["365"].buy_cr ? i.periods["365"].net_cr : null; };
+
+  function val(r) {
+    var b = BIZ[r.s], rs = rsOf(r.s);
+    return st.sort === "score" ? cur(r).score : st.sort === "last" ? r.last : st.sort === "net" ? netOf(r.s) : st.sort === "sales" ? (b ? b.sales_g : null)
+      : st.sort === "strength" ? (rs ? rs.rank : null) : st.sort === "mcap" ? (PX[r.s] || {}).mcap : st.sort === "burst" ? r.burst : (r.lin ? r.lin[0] : null);
+  }
+  function shown() {
+    var q = st.q.trim().toLowerCase(), d = null;
+    if (st.all && st.within) { d = new Date(); d.setDate(d.getDate() - Number(st.within)); d = iso(d); }
+    var list = rowsNow().filter(function (r) {
+      if (st.scan && !scans.has(r.s)) return false;
+      if (q && r.co.toLowerCase().indexOf(q) < 0 && r.s.toLowerCase().indexOf(q) < 0 && !(INSBY[r.s] && INSBY[r.s].trades.some(function (t) { return (t.who || "").toLowerCase().indexOf(q) >= 0; }))) return false;
+      if (q.length >= 2) return true;                    // a search covers every stock, whatever the list shows
+      if (!st.all) return cur(r).rank != null;
+      if (r.other && !st.every) return false;
+      if (st.board && (st.board === "sme") !== SME.has(r.s)) return false;
+      if (st.act === "ins" && !(INSBY[r.s] && (INSBY[r.s].level === "net" || INSBY[r.s].level === "strong"))) return false;
+      if ((st.act === "buyback" || st.act === "preferential") && !(DEALS[r.s] || []).some(function (e) { return e.kind === st.act && (!d || e.last_date >= d); })) return false;
+      if (d && !(r.last && r.last >= d)) return false;
+      return fOk(r.s);
+    });
+    var exact = function (r) { return r.s.toLowerCase() === q ? 0 : r.s.toLowerCase().indexOf(q) === 0 || r.co.toLowerCase().indexOf(q) === 0 ? 1 : 2; };
+    return list.sort(function (a, b) {
+      if (q.length >= 2) {
+        if (exact(a) !== exact(b)) return exact(a) - exact(b);
+        if (!!a.other !== !!b.other) return a.other ? 1 : -1;
+        return cur(b).score - cur(a).score;
+      }
+      if (!st.all) return cur(a).rank - cur(b).rank;
+      var x = val(a), y = val(b);
+      if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
+      return x === y ? (a.s < b.s ? -1 : 1) : x < y ? 1 : -1;
+    });
+  }
+  function dots(list) { return h("span", { class: "dots", "aria-hidden": "true" }, list.map(function (v) { return h("i", { class: v ? "on" : v == null ? "nd" : "" }); })); }
+  function move(r) {
+    var c = cur(r);
+    if (!HASPREV || c.rank == null) return null;
+    if (c["new"] || !c.was) return h("small", { class: "up", text: "New" });
+    if (c.was === c.rank) return h("small", { text: "Same" });
+    return h("small", { class: c.was > c.rank ? "up" : "down", text: (c.was > c.rank ? "▲ " : "▼ ") + Math.abs(c.was - c.rank) });
+  }
+  function unchecked(r) { return !!r.reject && r.reject.indexOf("negative") < 0; }      // no usable results
+  function checklist(r) {
+    var t = cur(r).t, wrap = h("div", { class: "chk" });
+    PN.forEach(function (p) {
+      wrap.appendChild(h("div", {}, [h("span", { class: "cap", style: "display:block;margin-bottom:4px", text: p[1] + " " + cur(r).n[PN.indexOf(p)] + " of " + t[p[0]].length }),
+        h("ul", {}, t[p[0]].map(function (v, i) { return h("li", { class: v ? "y" : v == null ? "u" : "n", text: NM[p[0]][i] + (v == null ? " (no data)" : "") }); }))]));
+    });
+    return wrap;
+  }
+  function sinceTxt(r) {
+    return st.per && r.since != null ? "Since then " + pct(r.since) + (r.vs != null ? " (" + pct(r.vs) + " vs Nifty 500)" : "") : null;
+  }
+  function detail(r) {
+    var s = r.s, i = INSBY[s], kids = [checklist(r), st.per ? h("p", { class: "note", style: "flex:1 1 100%;margin:0", text: "The dots and reasons are as they stood on " + fmtDate(PAST[st.per].date) + ". The results, trades and deals below are today's." }) : null, bizPanel(s)];
+    if (i) { kids.push(iTrades(i)); kids.push(iSide(i)); }
+    var rt = rsTable({ rs: rsOf(s) }); if (rt && rsOf(s)) kids.push(h("div", { class: "col", style: "flex:1 1 100%;min-width:0" }, [rt]));
+    (DEALS[s] || []).forEach(function (e) {
+      kids.push(h("div", { class: "dealhead", text: (e.kind === "buyback" ? "Buyback" : "Preferential issue") + " · " + e.subtype + " · " + e.stage + (e.price != null ? " · " + inr(e.price) : "") + (e.size_cr != null ? " · " + inr(e.size_cr, 1) + " Cr" : "") + " · " + e.buyer }));
+      kids.push(timeline(e)); kids.push(side(e));
+    });
+    return h("div", { class: "detail" }, kids.filter(Boolean));
+  }
+  function render() {
+    if (st.per && perList().indexOf(st.per) < 0) st.per = "";
+    if (st.per) loadPast(st.per);
+    drawPeriods(); compute();
+    document.querySelectorAll("[data-k]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.k === st.k)); });
+    document.querySelectorAll("[data-act]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.act === st.act)); });
+    $("scanOnly").setAttribute("aria-pressed", String(st.scan));
+    $("allBtn").setAttribute("aria-pressed", String(st.all)); $("allBtn").textContent = st.all ? "Back to my list" : "All data";
+    $("modeLbl").textContent = st.all ? "All data" : "My list";
+    $("fCard").hidden = !st.all; $("allRow").hidden = !st.all;
+    var main = rowsNow().filter(function (r) { return !r.other; }), on = main.filter(function (r) { return cur(r).rank != null; }), c = HASPREV;
+    $("sOn").textContent = on.length; $("sAll").textContent = main.length;
+    $("sRej").textContent = main.filter(function (r) { return r.reject && r.reject.indexOf("negative") >= 0; }).length;
+    $("sNew").textContent = c ? on.filter(function (r) { return cur(r)["new"] || !cur(r).was; }).length : "—";
+    var P = st.per ? PAST[st.per] : null;
+    $("cmp").textContent = (st.per ? (P ? "As it stood on " + fmtDate(P.date) + ". " : "") : "") + (c ? "Moves since the " + (st.k === "m" ? "month" : "quarter") + " before." : P || !st.per ? "No earlier list to compare with." : "");
+    $("pastNote").hidden = !(st.per && st.all);
+    var list = shown(), box = $("list"); box.textContent = "";
+    $("count").textContent = list.length + (list.length === 1 ? " company" : " companies");
+    var searching = st.q.trim().length >= 2, MAX = 200;
+    $("countTxt").textContent = searching ? "match your search of " + (st.per ? "that period" : OTH === "ready" ? "every NSE stock" : OTH === "failed" ? "companies with activity (the full list could not be loaded)" : "companies with activity; loading the rest…")
+      : st.all ? "match" + (st.every && OTH === "loading" ? "; loading every NSE stock…" : st.every && OTH === "failed" ? " (the full list could not be loaded)" : "") : "with at least " + st.min[0] + " price and " + st.min[1] + " growth dots, and the activity dot";
+    if (list.length > MAX) { $("countTxt").textContent += ", first " + MAX + " shown"; }
+    if (st.per && !P) box.appendChild(h("div", { class: "empty", text: PLOAD[st.per] === "failed" ? "That period could not be loaded." : "Loading…" }));
+    else if (!list.length) box.appendChild(h("div", { class: "empty", text: CO.length ? "Nothing matches." : "No data yet. Run the tracker once to fill this in." }));
+    list.slice(0, MAX).forEach(function (r) {
+      var x = cur(r), open = st.open === r.s, extra = [];
+      if (r.burst != null) extra.push("Burst " + r.burst.toFixed(1));
+      if (r.lin) extra.push("Linearity " + r.lin[0].toFixed(1) + "% (" + r.lin[1] + " days)");
+      var gain = [];
+      if (x.gain && x.gain.length) gain.push(h("div", { class: "gain up", text: "New: " + x.gain.join(" · ") }));
+      if (x.lost && x.lost.length) gain.push(h("div", { class: "gain down", text: "Lost: " + x.lost.join(" · ") }));
+      var row = h("button", { type: "button", "aria-expanded": String(open), onclick: function () { st.open = open ? null : r.s; render(); } }, [
+        h("span", { class: "no" }, [x.rank != null ? String(x.rank) : "–", move(r)]),
+        h("span", { class: "w" }, [h("span", { class: "name", text: r.co }), h("span", { class: "sym" }, [r.s, SME.has(r.s) ? h("span", { class: "pill", style: "margin-left:8px;font-size:11px;padding:2px 8px;font-family:Inter,system-ui,sans-serif", text: "SME" }) : null]), h("span", { class: "small", text: "Score " + x.score.toFixed(0) + (!st.per && PX[r.s] && PX[r.s].mcap ? " · " + inr(PX[r.s].mcap, 0) + " Cr" : "") }),
+          extra.length ? h("span", { class: "small", text: extra.join(" · ") }) : null, sinceTxt(r) ? h("span", { class: "small " + sgn(r.vs == null ? r.since : r.vs), style: "font-size:12.5px", text: sinceTxt(r) }) : null, scans.has(r.s) ? h("span", { class: "scan", text: "In my scans" }) : null, r.reject ? h("span", { class: "pill warn", text: r.reject }) : null, r.other ? h("span", { class: "pill", text: "Not on the list: no insider buying or deals" }) : null]),
+        h("span", { class: "c3" }, PN.map(function (p, i) { return h("span", { class: "pl" }, [h("b", { text: p[1] + " " + x.n[i] + "/" + x.t[p[0]].length }), dots(x.t[p[0]]), h("span", { text: r.why[p[0]] || "—" })]); }).concat(gain)),
+        h("span", { class: "w c4" }, r.watch.map(function (t) { return h("span", { class: "pill warn", text: t }); }).concat(unchecked(r) ? [h("span", { class: "small", text: "Results not checked for red flags" })] : r.watch.length ? [] : [h("span", { class: "small", text: "No red flags found" })])),
+        h("span", { class: "chev", "aria-hidden": "true", text: "▾" })]);
+      var wrap = h("div", { class: "rk" + (open ? " open" : "") }, [row]);
+      if (open) wrap.appendChild(detail(r));
       box.appendChild(wrap);
     });
+    var gone = c && !st.all && !searching ? main.filter(function (r) { return cur(r).rank == null && cur(r).was; }) : [];
+    $("left").hidden = !gone.length;
+    $("left").textContent = gone.length ? "Left the list since the " + (st.k === "m" ? "month" : "quarter") + " before: " + gone.map(function (r) { return r.s + (cur(r).lost && cur(r).lost.length ? " (lost: " + cur(r).lost.join(", ").toLowerCase() + ")" : ""); }).join("; ") + "." : "";
   }
-  function iCsv(list) {
-    var cols = ["company", "symbol", "signal", "net_cr", "buy_cr", "sell_cr", "promoter_cr", "pct", "buyers", "last_buy", "avg", "cmp", "now_vs_avg", "big_stake", "pledges", "strength_rank", "sales_growth", "profit_growth", "debt_cr", "debt_change", "business_labels", "business_flags", "burst", "mcap_cr", "avg_traded_50d_cr", "roe", "roce", "opm", "pe", "below_1y_high"];
+  function csv(list) {
+    var cols = ["rank", "score", "company", "symbol", "board", "price_ticks", "growth_ticks", "activity_ticks", "price", "growth", "activity", "watch", "rejected", "period", "since_then", "since_vs_nifty500", "last_activity", "insider_net_cr", "mcap_cr", "avg_traded_50d_cr", "sales_growth", "op_growth", "opm", "roe", "roce", "debt_to_equity", "pe", "below_1y_high", "burst", "linearity"];
     var esc = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    return [cols.join(",")].concat(list.map(function (e) {
-      var z = BIZ[e.symbol] || { tags: [], flags: [] };
-      var r = Object.assign({}, e.periods[it.p], { sales_growth: z.sales_g, profit_growth: z.pat_g, debt_cr: z.debt, debt_change: z.debt_g, business_labels: z.tags.join("; "), business_flags: z.flags.join("; "), burst: BURST[e.symbol], mcap_cr: met(e.symbol, "mcap"), avg_traded_50d_cr: met(e.symbol, "adv50"), roe: z.roe, roce: z.roce, opm: z.margin, pe: met(e.symbol, "pe"), below_1y_high: met(e.symbol, "below_high"), company: e.company, symbol: e.symbol, signal: (LV[e.level] || ["", "Big-stake list only"])[1], cmp: e.cmp, now_vs_avg: iVs(e), strength_rank: e.rs && e.rs.rank });
-      return cols.map(function (c) { return esc(r[c]); }).join(",");
+    var now = cols.slice(cols.indexOf("insider_net_cr"));      // in a past period these columns are still today's, so say so
+    return [cols.map(function (c) { return st.per && now.indexOf(c) >= 0 ? c + "_today" : c; }).join(",")].concat(list.map(function (r) {
+      var b = BIZ[r.s] || {}, p = PX[r.s] || {}, x = cur(r);
+      var o = { rank: x.rank, score: x.score, company: r.co, symbol: r.s, board: SME.has(r.s) ? "SME" : "Main", price_ticks: x.n[0], growth_ticks: x.n[1], activity_ticks: x.n[2], price: r.why.price, growth: r.why.growth, activity: r.why.activity, watch: r.watch.join("; "), rejected: r.reject, period: st.per || "current", since_then: st.per ? r.since : null, since_vs_nifty500: st.per ? r.vs : null, last_activity: r.last,
+        insider_net_cr: netOf(r.s), mcap_cr: p.mcap, avg_traded_50d_cr: p.adv50, sales_growth: b.sales_g, op_growth: b.op_g, opm: b.margin, roe: b.roe, roce: b.roce, debt_to_equity: b.de, pe: met(r.s, "pe"), below_1y_high: p.below_high, burst: r.burst, linearity: r.lin ? r.lin[0] : null };
+      return cols.map(function (c) { return esc(o[c]); }).join(",");
     })).join("\n");
   }
-  document.querySelectorAll("[data-view]").forEach(function (b) { b.onclick = function () { it.view = b.dataset.view; store.set("view", it.view); iRender(); }; });
-  document.querySelectorAll("[data-ip]").forEach(function (b) { b.onclick = function () { it.p = b.dataset.ip; store.set("ip", it.p); iRender(); }; });
-  document.querySelectorAll("[data-il]").forEach(function (b) { b.onclick = function () { it.lvl = b.dataset.il; iRender(); }; });
-  document.querySelectorAll("[data-is]").forEach(function (b) { b.onclick = function () { if (it.sort === b.dataset.is) it.dir = it.dir === "desc" ? "asc" : "desc"; else { it.sort = b.dataset.is; it.dir = "desc"; } iRender(); }; });
-  [["iRankBtn", "rank"], ["iHeldBtn", "held"], ["iCheapBtn", "cheap"], ["iScanBtn", "scan"]].forEach(function (x) { $(x[0]).onclick = function () { it[x[1]] = !it[x[1]]; iRender(); }; });
-  $("iq").oninput = function (ev) { it.q = ev.target.value; iRender(); };
-  $("iCopy").onclick = function () {
-    var s = syms(iFiltered()), b = $("iCopy");
-    copy(s.join("\n"), "Copied " + s.length + " symbols");
-    b.textContent = "Copied " + s.length + " symbols"; setTimeout(function () { b.textContent = "Copy symbols"; }, 1800);
-  };
-  $("iCsv").onclick = function () { download("insider-buying.csv", iCsv(iFiltered()), "text/csv"); };
-  $("iMeta").textContent = DATA.insider ? "Insider lists up to " + fmtDate(DATA.insider.upto) + (DATA.insider.waiting ? " · " + DATA.insider.waiting + " filings still to be read, so recent months may be incomplete." : ".") : "";
 
   // ---- wiring ----
-  document.querySelectorAll("[data-period]").forEach(function (b) { b.onclick = function () { st.period = b.dataset.period; store.set("period", st.period); render(); }; });
-  document.querySelectorAll("[data-type]").forEach(function (b) { b.onclick = function () { st.type = b.dataset.type; render(); }; });
-  function sortOn(key) { return function () { if (st.sortBy !== key) st.sort = null; st.sortBy = key; st.sort = st.sort === "desc" ? "asc" : st.sort === "asc" ? null : "desc"; render(); }; }
-  $("sortMcap").onclick = sortOn("mcap"); $("sortRank").onclick = sortOn("rank");
-  $("heldBtn").onclick = function () { st.held = !st.held; render(); };
-  $("strongBtn").onclick = function () { st.strong = !st.strong; render(); };
+  document.querySelectorAll("[data-k]").forEach(function (b) { b.onclick = function () { st.k = b.dataset.k; store.set("k", st.k); st.open = null; if (st.per && perList().indexOf(st.per) < 0) st.per = ""; render(); }; });
+  $("per").onchange = function (ev) { st.per = ev.target.value; st.open = null; render(); };
+  document.querySelectorAll("[data-act]").forEach(function (b) { b.onclick = function () { st.act = b.dataset.act; render(); }; });
+  $("allBtn").onclick = function () { st.all = !st.all; st.open = null; render(); };
+  $("board").onchange = function (ev) { st.board = ev.target.value; render(); };
+  $("within").onchange = function (ev) { st.within = ev.target.value; render(); };
+  $("sort").onchange = function (ev) { st.sort = ev.target.value; render(); };
+  $("scanOnly").onclick = function () { st.scan = !st.scan; render(); };
+  $("q").oninput = function (ev) { st.q = ev.target.value; if (st.q.trim().length >= 2 && !st.per) loadOthers(); render(); };
+  $("every").onchange = function (ev) { st.every = ev.target.checked; if (st.every) loadOthers(); render(); };
+  $("copyBtn").onclick = function () { var s = syms(shown().map(function (r) { return { symbol: r.s }; })); copy(s.join("\n"), "Copied " + s.length + " symbols"); };
+  $("expBtn").onclick = function () { var m = $("expMenu"); m.hidden = !m.hidden; $("expBtn").setAttribute("aria-expanded", String(!m.hidden)); };
+  document.querySelectorAll("[data-exp]").forEach(function (b) {
+    b.onclick = function () {
+      var list = shown(), s = list.map(function (r) { return r.s; }), k = b.dataset.exp;
+      if (k === "comma") copy(s.join(","), "Copied " + s.length + " symbols");
+      if (k === "tv") download("watchlist.txt", s.map(function (x) { return "NSE:" + x; }).join(","), "text/plain");
+      if (k === "csv") download("my-list.csv", csv(list), "text/csv");
+    };
+  });
   var darkMq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function isDark() { var t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : !!(darkMq && darkMq.matches); }
   function themeIcon() { var d = isDark(); $("themeBtn").textContent = d ? "☀" : "🌙"; $("themeBtn").setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode"); }
@@ -762,29 +741,12 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
   };
   if (darkMq && darkMq.addEventListener) darkMq.addEventListener("change", themeIcon);
   themeIcon();
-  $("promoBtn").onclick = function () { st.promo = !st.promo; render(); };
-  $("scanOnlyBtn").onclick = function () { st.scanOnly = !st.scanOnly; render(); };
-  $("q").oninput = function (ev) { st.q = ev.target.value; render(); };
-  $("from").value = st.from; $("to").value = st.to;
-  $("from").onchange = function (ev) { st.from = ev.target.value; store.set("from", st.from); render(); };
-  $("to").onchange = function (ev) { st.to = ev.target.value; store.set("to", st.to); render(); };
-  $("copyBtn").onclick = function () { var s = syms(filtered()); copy(s.join("\n"), "Copied " + s.length + " symbols"); };
-  $("expBtn").onclick = function () { var m = $("expMenu"); m.hidden = !m.hidden; $("expBtn").setAttribute("aria-expanded", String(!m.hidden)); };
-  document.querySelectorAll("[data-exp]").forEach(function (b) {
-    b.onclick = function () {
-      var list = filtered(), s = syms(list), k = b.dataset.exp;
-      if (k === "lines") copy(s.join("\n"), "Copied " + s.length + " symbols");
-      if (k === "comma") copy(s.join(","), "Copied " + s.length + " symbols");
-      if (k === "tv") download("watchlist.txt", s.map(function (x) { return "NSE:" + x; }).join(","), "text/plain");
-      if (k === "csv") download("corporate-actions.csv", csv(list), "text/csv");
-    };
-  });
   $("scanBtn").onclick = function () { var p = $("scanPanel"); p.hidden = !p.hidden; $("scanText").value = Array.from(scans).join("\n"); };
   $("scanSave").onclick = function () {
     scans = new Set($("scanText").value.split(/[\s,;]+/).map(function (s) { return s.trim().toUpperCase().replace(/^NSE:/, ""); }).filter(Boolean));
     store.set("scans", Array.from(scans));
     $("scanInfo").textContent = "Saved " + scans.size + " symbols.";
-    render(); iRender();
+    render();
   };
 
   (function () {
@@ -794,8 +756,8 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     $("market").appendChild(h("strong", { text: "Nifty 500: " + pct(m.from_high) + " from its 12-month high" }));
     $("market").appendChild(document.createTextNode(" (as of " + fmtDate(m.date) + ")." + (f ? " Last fall: " + fmtDate(f.high) + " to " + fmtDate(f.low) + ", " + pct(f.pct) + (f.ended ? "." : ", not over yet.") : "")));
   })();
-  $("meta").textContent = "All NSE mainboard companies · History from " + fmtDate(DATA.history_from) + " · Last updated " + (DATA.generated_at || "never");
-  fBuild(); render(); iRender();
+  $("meta").textContent = "NSE companies with insider buying, buybacks or preferential issues · Last updated " + (DATA.generated_at || "never");
+  fBuild(); buildMins(); render();
 })();
 </script>
 </body>
