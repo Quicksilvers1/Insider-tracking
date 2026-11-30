@@ -15,7 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
 a{color:var(--blue)}a:hover{color:var(--blue-hover)}
 button{font-family:inherit}
-.wrap{max-width:1320px;margin:0 auto;padding:28px 32px 48px;display:flex;flex-direction:column;gap:18px}
+.wrap{max-width:1440px;margin:0 auto;padding:28px 32px 48px;display:flex;flex-direction:column;gap:18px}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
 h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
 .sub{margin:4px 0 0;font-size:14px;color:var(--muted)}
@@ -35,8 +35,8 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 .btn.icon{width:38px;padding:0;justify-content:center;font-size:16px}
 .btn.primary{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
 .table{overflow-x:auto}
-.inner{min-width:1280px}
-.grid{display:grid;grid-template-columns:1.8fr 1fr 1.4fr 1.3fr .8fr .7fr .7fr 1.1fr 1.2fr .9fr 36px;gap:12px;align-items:center}
+.inner{min-width:1340px}
+.grid{display:grid;grid-template-columns:1.7fr 1fr 1.3fr 1.3fr .8fr .75fr .7fr 1.2fr 1.1fr 1.2fr .9fr 36px;gap:12px;align-items:center}
 .head{padding:12px 20px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .ev{border-bottom:1px solid var(--row-line)}
 .sort{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.sort:hover,.sort[data-dir]{color:var(--blue)}
@@ -49,6 +49,9 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 .sym{font-size:13px;font-weight:600;font-family:ui-monospace,Menlo,Consolas,monospace}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--pill-bg);color:var(--pill-ink)}
 .pill.active{background:var(--active-bg);color:var(--active-ink)}.pill.done{background:var(--done-bg);color:var(--done-ink)}
+.pill.warn{background:var(--orange-bg);color:var(--amber);padding:2px 8px;font-size:11px}
+.mini .r.rs{grid-template-columns:1.8fr 1fr 1fr 1fr}
+.market{padding:12px 20px;font-size:14px;color:var(--muted)}.market strong{color:var(--ink)}
 .pill.promo{background:var(--orange-bg);color:var(--orange)}
 .pos{color:var(--blue);font-weight:600;font-size:14px}.neg{color:var(--amber);font-weight:600;font-size:14px}.na{color:var(--muted);font-weight:600;font-size:14px}
 .small{font-size:12px;color:var(--muted)}
@@ -88,6 +91,8 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     </div>
   </div>
 
+  <div class="card market" id="market" hidden></div>
+
   <div class="card panel" id="scanPanel" hidden>
     <label class="lbl" for="scanText">Paste your scan symbols (one per line or comma-separated). Saved in this browser only.</label>
     <textarea id="scanText"></textarea>
@@ -119,6 +124,8 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     <button class="chip" type="button" data-type="buyback">Buybacks</button>
     <button class="chip" type="button" data-type="preferential">Preferential</button>
     <button class="chip" type="button" id="promoBtn" aria-pressed="false">Promoter buying only</button>
+    <button class="chip" type="button" id="heldBtn" aria-pressed="false">Held up in last fall</button>
+    <button class="chip" type="button" id="strongBtn" aria-pressed="false">Strong now</button>
     <button class="chip" type="button" id="scanOnlyBtn" aria-pressed="false">In my scans</button>
     <label class="search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -142,11 +149,11 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
 
   <div class="card table">
     <div class="inner">
-      <div class="grid head"><span>Company</span><span>Symbol</span><span>Type</span><span>Current stage</span><span>Price</span><span>Size</span><span><button class="sort" type="button" id="sortMcap" aria-label="Sort by % of market cap">% of mcap <span id="sortIcon" aria-hidden="true">↕</span></button></span><span>Premium at announcement</span><span>Who's buying</span><span>Last update</span><span></span></div>
+      <div class="grid head"><span>Company</span><span>Symbol</span><span>Type</span><span>Current stage</span><span>Price</span><span>Size</span><span><button class="sort" type="button" id="sortMcap" aria-label="Sort by % of market cap">% of mcap <span id="sortIcon" aria-hidden="true">↕</span></button></span><span><button class="sort" type="button" id="sortRank" aria-label="Sort by strength">Strength <span id="rankIcon" aria-hidden="true">↕</span></button></span><span>Premium at announcement</span><span>Who's buying</span><span>Last update</span><span></span></div>
       <div id="list"></div>
     </div>
   </div>
-  <p class="small">Premium at announcement = deal price vs the closing price on the trading day before the first filing. % of mcap = deal size vs market cap on that same day (approx.: uses today's NSE share count). "CMP now" compares the latest close with the deal price. Data from NSE filings, read by AI; check the filing before acting on any number.</p>
+  <p class="small">Premium at announcement = deal price vs the closing price on the trading day before the first filing. % of mcap = deal size vs market cap on that same day (approx.: uses today's NSE share count). Strength = 3-month return ranked 1–99 against all NSE stocks (99 = strongest, splits and bonuses adjusted); "last fall" compares the stock with the Nifty 500 from the market's high to its low. Rights issues are not adjusted. "CMP now" compares the latest close with the deal price. Data from NSE filings, read by AI; check the filing before acting on any number.</p>
 </div>
 
 <script src="data/events.js"></script>
@@ -159,7 +166,7 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
-  var st = { period: store.get("period", "7"), type: "all", promo: false, scanOnly: false, q: "", open: null, sort: null,
+  var st = { period: store.get("period", "7"), type: "all", promo: false, held: false, strong: false, scanOnly: false, q: "", open: null, sort: null, sortBy: "mcap",
              from: store.get("from", ""), to: store.get("to", "") };
   var scans = new Set(store.get("scans", []));
   var $ = function (id) { return document.getElementById(id); };
@@ -181,6 +188,9 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
   var mcapPct = function (v) { return v == null ? "—" : Number(v).toFixed(v < 1 ? 2 : 1) + "%"; };
   var fmtDate = function (s) { if (!s) return "—"; var d = new Date(s + "T00:00:00"); return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }); };
 
+  var lastFall = function (e) { var f = e.rs && e.rs.falls; return f && f.length ? f[f.length - 1] : null; };
+  var sgn = function (v) { return v == null ? "na" : v >= 0 ? "pos" : "neg"; };
+
   function range() {
     var today = new Date();
     if (st.period === "custom") {
@@ -197,12 +207,14 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
       if (!e.steps.some(function (s) { return inR(s.date, r); })) return false;
       if (st.type !== "all" && e.kind !== st.type) return false;
       if (st.promo && !e.promoter) return false;
+      if (st.held && !(lastFall(e) && lastFall(e).during > 0)) return false;
+      if (st.strong && !(e.rs && e.rs.rank >= 70)) return false;
       if (st.scanOnly && !scans.has(e.symbol)) return false;
       if (q && e.company.toLowerCase().indexOf(q) < 0 && e.symbol.toLowerCase().indexOf(q) < 0) return false;
       return true;
     }).sort(function (a, b) {
       if (st.sort) {
-        var x = a.size_pct_mcap, y = b.size_pct_mcap;
+        var val = function (e) { return st.sortBy === "rank" ? (e.rs ? e.rs.rank : null) : e.size_pct_mcap; }, x = val(a), y = val(b);
         if (x == null || y == null) { if (x != null) return -1; if (y != null) return 1; }   // blanks last
         else if (x !== y) return st.sort === "asc" ? x - y : y - x;
       }
@@ -223,8 +235,29 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
 
   function premCell(e) {
     var cls = e.prem_ann == null ? "na" : e.prem_ann >= 0 ? "pos" : "neg";
-    var sub = e.cmp_vs_price == null ? (e.price ? "CMP not available" : "Awaiting price") : "CMP now " + pct(e.cmp_vs_price) + " vs price";
+    var sub = e.subsidiary ? "Subsidiary's own price" : e.cmp_vs_price == null ? (e.price ? "CMP not available" : "Awaiting price") : "CMP now " + pct(e.cmp_vs_price) + " vs price";
     return h("span", { style: "display:flex;flex-direction:column;gap:2px" }, [h("span", { class: cls, text: pct(e.prem_ann) }), h("span", { class: "small", text: sub })]);
+  }
+
+  function rsCell(e) {
+    var r = e.rs, f = lastFall(e);
+    if (!r || r.rank == null) return h("span", { class: "na", text: "—" });
+    return h("span", { style: "display:flex;flex-direction:column;gap:2px;align-items:flex-start" }, [
+      h("span", { class: "mc" + (r.rank >= 70 ? " big" : ""), text: String(r.rank) }),
+      h("span", { class: "small", text: f && f.during != null ? "Last fall " + pct(f.during) + " vs mkt" : "Last fall: no data" })]);
+  }
+
+  function rsTable(e) {
+    var falls = (DATA.market && DATA.market.falls) || [];
+    if (!e.rs || !falls.length) return null;
+    var cell = function (v) { return h("span", { class: sgn(v), style: "font-size:13px", text: pct(v) }); };
+    var t = h("div", { class: "mini" }, [h("div", { class: "r rs h" }, ["Market fall", "3 months before", "During", "After (to 3 months)"].map(function (x) { return h("span", { text: x }); }))]);
+    falls.slice().reverse().forEach(function (m) {
+      var f = e.rs.falls[falls.indexOf(m)] || {};
+      t.appendChild(h("div", { class: "r rs" }, [h("span", { text: fmtDate(m.high) + " – " + fmtDate(m.low) + " (" + pct(m.pct) + ")" }), cell(f.before), cell(f.during), cell(f.after)]));
+    });
+    return h("div", { style: "margin-top:16px" }, [h("span", { class: "cap", style: "display:block", text: "Strength vs Nifty 500" }), t,
+      h("p", { class: "note", text: "Last 3 months: " + pct(e.rs.now) + " vs the index. + means the stock did better." })]);
   }
 
   function timeline(e) {
@@ -278,7 +311,12 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     if (e.ref_close) notes.push("Close before first filing: " + inr(e.ref_close) + ". Latest close: " + inr(e.cmp) + ".");
     if (e.mcap_cr) notes.push("Market cap at announcement ≈ " + inr(e.mcap_cr, 0) + " Cr (approx.).");
     if (e.kind === "preferential" && e.dilution_pct != null) notes.push("Dilution ≈ " + mcapPct(e.dilution_pct) + " of existing shares.");
+    if (e.subsidiary) notes.push("This is a subsidiary buying back its own shares, so premium and % of mcap are left blank.");
+    if (e.payment === "noncash") notes.push("Paid for in shares, assets or debt rather than cash (see filing).");
+    if (e.payment === "mixed") notes.push("Part cash, part not" + (e.cash_cr ? ": about " + inr(e.cash_cr, 1) + " Cr in cash." : " (see filing)."));
+    if (e.split_since) notes.push("Split, bonus or demerger since: " + (e.prem_ann == null && !e.subsidiary ? "some comparisons are left blank." : "comparisons are adjusted; prices shown are as filed."));
     if (notes.length) col.appendChild(h("p", { class: "note", text: notes.join(" ") }));
+    var rt = rsTable(e); if (rt) col.appendChild(rt);
     return col;
   }
 
@@ -286,10 +324,15 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     document.querySelectorAll("[data-period]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.period === st.period)); });
     document.querySelectorAll("[data-type]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.type === st.type)); });
     $("promoBtn").setAttribute("aria-pressed", String(st.promo));
+    $("heldBtn").setAttribute("aria-pressed", String(st.held));
+    $("strongBtn").setAttribute("aria-pressed", String(st.strong));
     $("scanOnlyBtn").setAttribute("aria-pressed", String(st.scanOnly));
     $("custom").hidden = st.period !== "custom";
-    $("sortIcon").textContent = st.sort === "desc" ? "↓" : st.sort === "asc" ? "↑" : "↕";
-    if (st.sort) $("sortMcap").setAttribute("data-dir", st.sort); else $("sortMcap").removeAttribute("data-dir");
+    [["mcap", "sortMcap", "sortIcon"], ["rank", "sortRank", "rankIcon"]].forEach(function (x) {
+      var dir = st.sortBy === x[0] ? st.sort : null;
+      $(x[2]).textContent = dir === "desc" ? "↓" : dir === "asc" ? "↑" : "↕";
+      if (dir) $(x[1]).setAttribute("data-dir", dir); else $(x[1]).removeAttribute("data-dir");
+    });
 
     var list = filtered();
     stats(list);
@@ -305,8 +348,12 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
           h("span", { style: "font-size:14px", text: (e.kind === "buyback" ? "Buyback · " : "Preferential · ") + e.subtype }),
           h("span", {}, [h("span", { class: "pill " + e.status, text: e.stage })]),
           h("span", { style: "font-size:14px;font-weight:600", text: e.price == null ? "TBA" : (e.kind === "buyback" && e.subtype === "Open market" ? "Up to " : "") + inr(e.price) }),
-          h("span", { style: "font-size:14px", text: e.size_cr == null ? "TBA" : inr(e.size_cr, 1) + " Cr" }),
+          h("span", { style: "display:flex;flex-direction:column;gap:3px;align-items:flex-start;font-size:14px" }, [
+            h("span", { text: e.size_cr == null ? "TBA" : inr(e.size_cr, 1) + " Cr" }),
+            e.subsidiary ? h("span", { class: "pill warn", text: "By subsidiary" }) : null,
+            e.payment === "noncash" ? h("span", { class: "pill warn", text: "Not cash" }) : e.payment === "mixed" ? h("span", { class: "pill warn", text: "Part cash" }) : null]),
           h("span", {}, [h("span", { class: "mc" + (e.size_pct_mcap >= 10 ? " big" : ""), text: mcapPct(e.size_pct_mcap) })]),
+          rsCell(e),
           premCell(e),
           h("span", {}, [h("span", { class: "pill" + (e.promoter ? " promo" : ""), text: e.buyer })]),
           h("span", { class: "small", style: "font-size:13px", text: fmtDate(e.last_date) }),
@@ -331,15 +378,20 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     document.body.appendChild(a); a.click(); a.remove();
   }
   function csv(list) {
-    var cols = ["company", "symbol", "kind", "subtype", "stage", "price", "size_cr", "size_pct_mcap", "mcap_cr", "dilution_pct", "prem_ann", "cmp", "cmp_vs_price", "buyer", "first_date", "last_date", "floor_price", "progress_pct"];
+    var cols = ["company", "symbol", "kind", "subtype", "stage", "price", "size_cr", "size_pct_mcap", "mcap_cr", "dilution_pct", "payment", "subsidiary", "strength_rank", "vs_index_3m", "fall_before", "fall_during", "fall_after", "prem_ann", "cmp", "cmp_vs_price", "buyer", "first_date", "last_date", "floor_price", "progress_pct"];
     var esc = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    return [cols.join(",")].concat(list.map(function (e) { return cols.map(function (c) { return esc(e[c]); }).join(","); })).join("\n");
+    return [cols.join(",")].concat(list.map(function (ev) {
+      var f = lastFall(ev) || {}, e = Object.assign({}, ev, { strength_rank: ev.rs && ev.rs.rank, vs_index_3m: ev.rs && ev.rs.now, fall_before: f.before, fall_during: f.during, fall_after: f.after });
+      return cols.map(function (c) { return esc(e[c]); }).join(","); })).join("\n");
   }
 
   // ---- wiring ----
   document.querySelectorAll("[data-period]").forEach(function (b) { b.onclick = function () { st.period = b.dataset.period; store.set("period", st.period); render(); }; });
   document.querySelectorAll("[data-type]").forEach(function (b) { b.onclick = function () { st.type = b.dataset.type; render(); }; });
-  $("sortMcap").onclick = function () { st.sort = st.sort === "desc" ? "asc" : st.sort === "asc" ? null : "desc"; render(); };
+  function sortOn(key) { return function () { if (st.sortBy !== key) st.sort = null; st.sortBy = key; st.sort = st.sort === "desc" ? "asc" : st.sort === "asc" ? null : "desc"; render(); }; }
+  $("sortMcap").onclick = sortOn("mcap"); $("sortRank").onclick = sortOn("rank");
+  $("heldBtn").onclick = function () { st.held = !st.held; render(); };
+  $("strongBtn").onclick = function () { st.strong = !st.strong; render(); };
   var darkMq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function isDark() { var t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : !!(darkMq && darkMq.matches); }
   function themeIcon() { var d = isDark(); $("themeBtn").textContent = d ? "☀" : "🌙"; $("themeBtn").setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode"); }
@@ -376,6 +428,13 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
     render();
   };
 
+  (function () {
+    var m = DATA.market, f = m && m.falls.length ? m.falls[m.falls.length - 1] : null;
+    if (!m) return;
+    $("market").hidden = false;
+    $("market").appendChild(h("strong", { text: "Nifty 500: " + pct(m.from_high) + " from its 12-month high" }));
+    $("market").appendChild(document.createTextNode(" (as of " + fmtDate(m.date) + ")." + (f ? " Last fall: " + fmtDate(f.high) + " to " + fmtDate(f.low) + ", " + pct(f.pct) + (f.ended ? "." : ", not over yet.") : "")));
+  })();
   $("meta").textContent = "All NSE mainboard companies · History from " + fmtDate(DATA.history_from) + " · Last updated " + (DATA.generated_at || "never");
   render();
 })();
