@@ -35,6 +35,8 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 .btn.icon{width:38px;padding:0;justify-content:center;font-size:16px}
 .btn.primary{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
 .table{overflow-x:auto}
+.study td,.study th{text-align:left!important;vertical-align:top}.study td.why{white-space:normal;min-width:260px;max-width:420px;color:var(--muted)}.study td.co{white-space:normal}
+@media (max-width:700px){.study tr:first-child{display:none}.study tr{display:block;padding:10px 0;border-bottom:1px solid var(--row-line)}.study td{display:inline-block;border:0;padding:2px 12px 2px 0;white-space:normal}.study td.co{display:block;font-size:15px}.study td.why{display:block;min-width:0;max-width:none;padding:4px 0}.study td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-weight:400}.study td:empty{display:none}}
 .inner{min-width:1500px}
 .grid{display:grid;grid-template-columns:1.6fr 1fr 1.2fr 1.2fr .8fr .8fr .7fr 1.1fr 1.6fr 1.1fr 1.2fr .9fr 36px;gap:12px;align-items:center}
 .head{padding:12px 20px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -165,6 +167,7 @@ h1{font-size:21px}.sub{font-size:13px;margin-top:2px}
     <div class="row">
       <button class="chip" type="button" data-view="list">My list</button>
       <button class="chip" type="button" data-view="imp">What improved</button>
+      <button class="chip" type="button" data-view="study">Study list</button>
       <select class="date" id="per" aria-label="Today or a past month"></select>
       <label class="small">Compared with <select class="date" id="span"><option value="m">1 month earlier</option><option value="q">1 quarter earlier</option></select></label>
       <span class="small" id="cmp"></span>
@@ -219,6 +222,10 @@ h1{font-size:21px}.sub{font-size:13px;margin-top:2px}
     <button class="btn" type="button" data-exp="csv">Full table as CSV</button>
   </div>
 
+  <div class="card" id="studyBox" hidden>
+    <p class="small" style="margin:0 0 10px">Companies new on your list, followed from the day they joined (90 days, or until you mark them "skip" in your sheet). Your status and notes stay private in the sheet. <strong style="color:var(--amber)">Decide now</strong> = 3 days in a row up 5%+, or closing at the day's high 3 days running (upper circuit).</p>
+    <div class="bt" id="studyTable"></div>
+  </div>
   <div class="card list" id="list"></div>
   <p class="small" id="left" hidden></p>
 
@@ -554,7 +561,7 @@ h1{font-size:21px}.sub{font-size:13px;margin-top:2px}
   var CO = Object.keys(RK).map(function (s) { return RK[s]; });
   var PN = [["price", "Price"], ["growth", "Growth"], ["activity", "Activity"]];
   var st = { view: store.get("view", "list"), span: store.get("span", "q"), all: false, act: "all", every: false, board: "", within: "", sort: "score", q: "", scan: false, open: null };
-  if (st.view !== "imp") st.view = "list";
+  if (st.view !== "imp" && st.view !== "study") st.view = "list";
   if (st.span !== "m") st.span = "q";
   st.per = "";                                   // "" = today, else a past month such as "2026-10"
   st.min = [2, 2, 1];                            // price, growth, activity: fixed
@@ -769,6 +776,9 @@ h1{font-size:21px}.sub{font-size:13px;margin-top:2px}
     $("cmp").textContent = (st.per ? (P ? "As it stood on " + fmtDate(P.date) + ". " : "") : "") + (c ? "(" + fmtDate(CMPDATE) + ")" : CMPWAIT ? "Loading the earlier list…" : P || !st.per ? "No earlier list to compare with." : "");
     $("sImp").textContent = c ? main.filter(function (r) { return cur(r).imp != null; }).length : "—";
     $("pastNote").hidden = !(st.per && st.all);
+    var study = st.view === "study" && !st.all;
+    $("studyBox").hidden = !study; $("list").hidden = study; $("count").closest(".top").hidden = study;
+    if (study) { $("left").hidden = true; $("expMenu").hidden = true; drawStudy(); return; }
     var list = shown(), box = $("list"); box.textContent = "";
     $("count").textContent = list.length + (list.length === 1 ? " company" : " companies");
     var searching = st.q.trim().length >= 2, MAX = 200;
@@ -802,6 +812,28 @@ h1{font-size:21px}.sub{font-size:13px;margin-top:2px}
     var gone = c && !st.all && !searching && st.view === "list" ? main.filter(function (r) { return cur(r).rank == null && cur(r).was; }) : [];
     $("left").hidden = !gone.length;
     $("left").textContent = gone.length ? "Left the list since " + fmtDate(CMPDATE) + ": " + gone.map(function (r) { return r.s + (cur(r).lost && cur(r).lost.length ? " (lost: " + cur(r).lost.join(", ").toLowerCase() + ")" : ""); }).join("; ") + "." : "";
+  }
+  function drawStudy() {
+    var rows = DATA.study || [], box = $("studyTable"); box.textContent = "";
+    var pct = function (v) { return v == null ? "–" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%"; };
+    var px = function (v) { return v == null ? "–" : "₹" + Number(v).toLocaleString("en-IN", { maximumFractionDigits: 2 }); };
+    if (!rows.length) { box.appendChild(h("div", { class: "empty", text: "Nothing yet. Companies appear here on the day they join your list." })); return; }
+    var head = ["Joined", "Company", "Dots then → now", "Why it joined", "Price then → now", "Since", "Vs market", "On list", "Decide now"];
+    var t = h("table", { class: "study" }, [h("tr", {}, head.map(function (c) { return h("th", { text: c }); }))]);
+    rows.forEach(function (r) {
+      t.appendChild(h("tr", {}, [
+        h("td", { "data-l": "Joined", text: fmtDate(r.joined) + (r.seed ? " *" : "") }),
+        h("td", { class: "co" }, [h("span", { class: "name", text: nice(r.co) }), " ", h("span", { class: "sym", text: r.s })]),
+        h("td", { "data-l": "Dots then → now", text: (r.dots_join || "–") + " → " + (r.dots_now || "–") }),
+        h("td", { class: "why", text: r.why || "" }),
+        h("td", { "data-l": "Price", text: px(r.px_join) + " → " + px(r.px_now) }),
+        h("td", { "data-l": "Since", class: sgn(r.since), text: pct(r.since) }),
+        h("td", { "data-l": "Vs market", class: sgn(r.vs), text: pct(r.vs) }),
+        h("td", { "data-l": "On list", text: r.on_list ? "yes" : "no" }),
+        h("td", {}, r.decide ? [h("span", { class: "pill warn", style: "white-space:normal", text: "Decide now: " + r.decide })] : [])]));
+    });
+    box.appendChild(t);
+    if (rows.some(function (r) { return r.seed; })) box.appendChild(h("p", { class: "small", text: "* On the list when the study list started; joined some time after the last month-end list." }));
   }
   function csv(list) {
     var cols = ["rank", "score", "company", "symbol", "board", "pillars_improved", "net_dots_gained", "change", "compared_with", "price_ticks", "growth_ticks", "activity_ticks", "price", "growth", "activity", "watch", "rejected", "period", "since_then", "since_vs_nifty500", "last_activity", "insider_net_cr", "mcap_cr", "avg_traded_50d_cr", "sales_growth", "op_growth", "opm", "roe", "roce", "debt_to_equity", "pe", "below_1y_high", "burst", "linearity"];
