@@ -224,6 +224,7 @@ h1{font-size:21px}.sub{font-size:13px;margin-top:2px}
 
   <div class="card" id="studyBox" hidden>
     <p class="small" style="margin:0 0 10px">Companies new on your list, followed from the day they joined (90 days, or until you mark them "skip" in your sheet). Your status and notes stay private in the sheet. <strong style="color:var(--amber)">Decide now</strong> = 3 days in a row up 5%+, or closing at the day's high 3 days running (upper circuit).</p>
+    <div class="row" id="studyChips" style="margin-bottom:10px"></div>
     <div class="bt" id="studyTable"></div>
   </div>
   <div class="card list" id="list"></div>
@@ -814,16 +815,26 @@ h1{font-size:21px}.sub{font-size:13px;margin-top:2px}
     $("left").textContent = gone.length ? "Left the list since " + fmtDate(CMPDATE) + ": " + gone.map(function (r) { return r.s + (cur(r).lost && cur(r).lost.length ? " (lost: " + cur(r).lost.join(", ").toLowerCase() + ")" : ""); }).join("; ") + "." : "";
   }
   function drawStudy() {
-    var rows = DATA.study || [], box = $("studyTable"); box.textContent = "";
+    var all = DATA.study || [], box = $("studyTable"); box.textContent = "";
+    var lab = function (r) { var s = (r.status || "").trim().toLowerCase(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : "Not classified"; };
+    var opts = ["All", "Not classified"], chips = $("studyChips"); chips.textContent = "";
+    all.forEach(function (r) { var l = lab(r); if (opts.indexOf(l) < 0) opts.push(l); });
+    if (opts.indexOf(st.sv) < 0) st.sv = "All";
+    opts.forEach(function (o) {
+      var n = o === "All" ? all.length : all.filter(function (r) { return lab(r) === o; }).length;
+      chips.appendChild(h("button", { class: "chip", type: "button", "aria-pressed": String(st.sv === o), onclick: function () { st.sv = o; render(); } }, [o + " (" + n + ")"]));
+    });
+    var rows = st.sv === "All" ? all : all.filter(function (r) { return lab(r) === st.sv; });
     var pct = function (v) { return v == null ? "–" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%"; };
     var px = function (v) { return v == null ? "–" : "₹" + Number(v).toLocaleString("en-IN", { maximumFractionDigits: 2 }); };
     if (!rows.length) { box.appendChild(h("div", { class: "empty", text: "Nothing yet. Companies appear here on the day they join your list." })); return; }
-    var head = ["Joined", "Company", "Dots then → now", "Why it joined", "Price then → now", "Since", "Vs market", "On list", "Decide now"];
+    var head = ["Joined", "Company", "Your status", "Dots then → now", "Why it joined", "Price then → now", "Since", "Vs market", "On list", "Decide now"];
     var t = h("table", { class: "study" }, [h("tr", {}, head.map(function (c) { return h("th", { text: c }); }))]);
     rows.forEach(function (r) {
       t.appendChild(h("tr", {}, [
         h("td", { "data-l": "Joined", text: fmtDate(r.joined) + (r.seed ? " *" : "") }),
         h("td", { class: "co" }, [h("span", { class: "name", text: nice(r.co) }), " ", h("span", { class: "sym", text: r.s })]),
+        h("td", {}, [h("span", { class: "pill" + (r.status ? " done" : " warn"), text: lab(r) })]),
         h("td", { "data-l": "Dots then → now", text: (r.dots_join || "–") + " → " + (r.dots_now || "–") }),
         h("td", { class: "why", text: r.why || "" }),
         h("td", { "data-l": "Price", text: px(r.px_join) + " → " + px(r.px_now) }),
