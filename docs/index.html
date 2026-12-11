@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corporate Actions Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&display=swap">
 <script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <style>
 :root{--ink:#111827;--muted:#4B5563;--line:#E5E7EB;--bg:#F6F7F9;--card:#FFFFFF;--blue:#1D4ED8;--blue-hover:#1E3A8A;--on-accent:#FFFFFF;--amber:#B45309;--orange-bg:#FFF1E6;--orange:#9A3412;--ctl-border:#D1D5DB;--ctl-ink:#374151;--input-bg:#FFFFFF;--icon:#6B7280;--row-line:#EEF0F3;--row-open:#F5F8FF;--detail:#FAFBFC;--mini-line:#F1F3F5;--pill-bg:#F3F4F6;--pill-ink:#374151;--active-bg:#EFF6FF;--active-ink:#1E40AF;--done-bg:#ECFDF5;--done-ink:#065F46;--hi-bg:#EFF6FF;--glow:none;color-scheme:light}
@@ -35,8 +35,8 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 .btn.icon{width:38px;padding:0;justify-content:center;font-size:16px}
 .btn.primary{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
 .table{overflow-x:auto}
-.study td,.study th{text-align:left!important;vertical-align:top}.study td.why{white-space:normal;min-width:260px;max-width:420px;color:var(--muted)}.study td.co{white-space:normal}
-@media (max-width:700px){.study tr:first-child{display:none}.study tr{display:block;padding:10px 0;border-bottom:1px solid var(--row-line)}.study td{display:inline-block;border:0;padding:2px 12px 2px 0;white-space:normal}.study td.co{display:block;font-size:15px}.study td.why{display:block;min-width:0;max-width:none;padding:4px 0}.study td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-weight:400}.study td:empty{display:none}}
+.study>tr>td,.study>tr>th{text-align:left!important;vertical-align:top}.study>tr.click{cursor:pointer}.study>tr.click:hover,.study>tr.open{background:var(--row-open)}.study .sname{all:unset;cursor:pointer}.study .sname:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.study>tr>td.dt{padding:0;white-space:normal;text-align:left}.study>tr>td.why{white-space:normal;min-width:260px;max-width:420px;color:var(--muted)}.study>tr>td.co{white-space:normal}
+@media (max-width:700px){.study>tr:first-child{display:none}.study>tr{display:block;padding:10px 0;border-bottom:1px solid var(--row-line)}.study>tr>td{display:inline-block;border:0;padding:2px 12px 2px 0;white-space:normal}.study>tr>td.co{display:block;font-size:15px}.study>tr>td.why{display:block;min-width:0;max-width:none;padding:4px 0}.study>tr>td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-weight:400}.study>tr>td:empty{display:none}.study>tr.sdet>td.dt{display:block;padding:0}}
 .inner{min-width:1500px}
 .grid{display:grid;grid-template-columns:1.6fr 1fr 1.2fr 1.2fr .8fr .8fr .7fr 1.1fr 1.6fr 1.1fr 1.2fr .9fr 36px;gap:12px;align-items:center}
 .head{padding:12px 20px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -104,6 +104,14 @@ textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;border
 .chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 28px;font-size:13px;width:100%}.chk li{list-style:none;padding:3px 0}.chk ul{margin:0;padding:0}
 .chk li.y::before{content:"✓ ";color:var(--done-ink);font-weight:700}.chk li.n::before{content:"✗ ";color:var(--muted)}.chk li.u::before{content:"? ";color:var(--muted)}.chk li.n,.chk li.u{color:var(--muted)}
 .dealhead{font-size:14px;font-weight:600;width:100%;padding-top:12px;border-top:1px solid var(--line)}
+.d2{flex-direction:column;flex-wrap:nowrap;gap:14px;padding:14px 20px 20px}.dhead{display:flex;flex-direction:column;gap:8px}.dtop{font-size:14px}
+.chk2{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:13px;align-items:baseline;margin-top:4px}.chkp{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.chki{display:flex;flex-wrap:wrap;gap:4px 16px}.ck.y::before{content:"✓ ";color:var(--done-ink);font-weight:700}.ck.n,.ck.u{color:var(--muted)}.ck.n::before{content:"✗ "}.ck.u::before{content:"? "}
+.secs{display:flex;flex-direction:column;border-top:1px solid var(--line)}.sec{border-bottom:1px solid var(--line)}.sec>summary,.sec.flat{display:flex;gap:12px;align-items:baseline;padding:10px 0;font-size:13.5px;cursor:pointer;list-style:none}.sec.flat{cursor:default}
+.sec>summary::-webkit-details-marker{display:none}.sec>summary::before{content:"▸";color:var(--muted);width:10px}.sec[open]>summary::before{content:"▾"}.sec.flat::before{content:"";width:10px}
+.sect{font-weight:600;min-width:84px}.secl{color:var(--muted)}.secb{display:flex;flex-direction:column;gap:14px;padding:0 0 16px 22px}.dealrow{display:flex;flex-wrap:wrap;gap:24px 32px}.dealrow>.col{flex:1 1 380px;min-width:0}
+.btn.more{align-self:flex-start;margin:4px 0 10px 22px;font-size:12.5px;padding:4px 10px}
+@media (max-width:700px){.chk2{grid-template-columns:1fr}.secb{padding-left:0}.sec>summary,.sec.flat{flex-wrap:wrap;gap:4px 10px}}
 .lh{padding:12px 20px;display:grid;grid-template-columns:64px minmax(150px,1.1fr) minmax(0,3.4fr) minmax(150px,1.1fr) 20px;gap:18px;align-items:start;border-bottom:1px solid var(--line);font-size:12px;line-height:1.5;color:var(--muted)}.lh b{display:block;color:var(--ink);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}.lh .dl{display:block}.lh .dots{vertical-align:baseline;margin-right:4px}
 @media (max-width:900px){.lh{grid-template-columns:minmax(0,1fr);gap:10px}.lh>:last-child{display:none}.rk>button{grid-template-columns:52px minmax(0,1fr) 18px;gap:10px 14px}.rk .c3,.rk .c4{grid-column:1/-1;grid-row:auto}.rk .chev{grid-column:3;grid-row:1}.pl{grid-template-columns:78px 58px minmax(0,1fr)}.stats{flex-wrap:wrap;gap:14px 24px}}
 .mini.bt{overflow-x:auto}.no small.up,.gain.up{color:var(--done-ink)}.no small.down,.gain.down{color:var(--amber)}.small.pos{color:var(--blue)}.small.neg{color:var(--amber)}.dots i{border-color:var(--icon)}.dots i.on{border-color:var(--done-ink)}.dots i.nd{opacity:1}@media (min-width:1200px){.bar>.row{flex:1 1 0;min-width:0}}
@@ -139,6 +147,103 @@ h1{font-size:21px}.sub{font-size:13px;margin-top:2px}
 .sm.bt td,.sm.bt th{padding:4px 8px;font-size:12px}.allq{display:flex;flex-direction:column;gap:8px}.allq .bt td,.allq .bt th{padding:4px 8px;font-size:12px}.btwo .notes summary{font-size:12px;font-weight:500;color:var(--muted)}
 @media (max-width:900px){.btwo{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){.sm.bt td,.sm.bt th{padding:4px 5px;font-size:11.5px}.sm.bt tr>:nth-child(3),.sm.bt tr>:nth-child(5){display:none}}
+
+/* ---- design: an analyst's desk. White page with a faint teal-grey tint, ink text, one deep-teal accent;
+   Inter for reading, Bricolage Grotesque for names and headline numbers; thin rules instead of boxes, small corners ---- */
+:root{--ink:#1C2330;--muted:#5A6472;--line:#E3E7EA;--bg:#F7F9F9;--card:#FFFFFF;--blue:#00737A;--blue-hover:#005A60;--on-accent:#FFFFFF;--amber:#B54708;--orange-bg:#FEF6EE;--orange:#93370D;--ctl-border:#CDD3D8;--ctl-ink:#1C2330;--input-bg:#FFFFFF;--icon:#6A7076;--row-line:#EDF0F2;--row-open:#F4F8F8;--detail:#FAFBFB;--mini-line:#EDF0F2;--pill-bg:#EEF2F3;--pill-ink:#344054;--active-bg:#E6F4F4;--active-ink:#00646A;--done-bg:#E7F6EC;--done-ink:#067647;--hi-bg:#E6F4F4;--glow:none;--display:"Bricolage Grotesque","Inter",system-ui,sans-serif;--sel:#1C2330;--on-sel:#FFFFFF;--shadow:0 1px 2px rgba(16,24,40,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#E8EAED;--muted:#9AA1AC;--line:#2A2E36;--bg:#141519;--card:#1B1D22;--blue:#4FC4CA;--blue-hover:#7DD6DA;--on-accent:#0E1013;--amber:#FDB022;--orange-bg:rgba(253,176,34,.12);--orange:#FEC84B;--ctl-border:#363A43;--ctl-ink:#E8EAED;--input-bg:#17191D;--icon:#9AA1AC;--row-line:#23262D;--row-open:#20232A;--detail:#17191D;--mini-line:#23262D;--pill-bg:#262931;--pill-ink:#D0D5DD;--active-bg:rgba(79,196,202,.14);--active-ink:#7DD6DA;--done-bg:rgba(50,213,131,.12);--done-ink:#47CD89;--hi-bg:rgba(79,196,202,.14);--glow:none;--sel:#E8EAED;--on-sel:#141519;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#E8EAED;--muted:#9AA1AC;--line:#2A2E36;--bg:#141519;--card:#1B1D22;--blue:#4FC4CA;--blue-hover:#7DD6DA;--on-accent:#0E1013;--amber:#FDB022;--orange-bg:rgba(253,176,34,.12);--orange:#FEC84B;--ctl-border:#363A43;--ctl-ink:#E8EAED;--input-bg:#17191D;--icon:#9AA1AC;--row-line:#23262D;--row-open:#20232A;--detail:#17191D;--mini-line:#23262D;--pill-bg:#262931;--pill-ink:#D0D5DD;--active-bg:rgba(79,196,202,.14);--active-ink:#7DD6DA;--done-bg:rgba(50,213,131,.12);--done-ink:#47CD89;--hi-bg:rgba(79,196,202,.14);--glow:none;--sel:#E8EAED;--on-sel:#141519;--shadow:none;color-scheme:dark}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1{font-family:var(--display);font-size:28px;font-weight:600;letter-spacing:-.02em}
+.sub{font-size:14.5px}
+.name{font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:-.01em}
+.sym{font-family:"Inter",system-ui,sans-serif;font-size:12.5px;font-weight:600;letter-spacing:.03em;color:var(--muted)}
+.no{font-family:var(--display);font-weight:600;font-size:24px}
+.card{border-radius:6px;box-shadow:var(--shadow)}
+/* stats: big numbers split by thin rules */
+.stats{gap:0}.stat{padding:2px 22px;border-left:1px solid var(--line)}.stat:first-child{border-left:0;padding-left:0}
+.stat b{font-family:var(--display);font-size:26px;font-weight:600;line-height:1.1;letter-spacing:-.01em}.stat span{font-size:12.5px}
+/* controls: ink outline, filled ink when chosen */
+.chip{border-radius:4px;height:36px;font-weight:600;font-size:13.5px;border:1.5px solid var(--ctl-border);background:transparent;color:var(--ink)}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--sel);border-color:var(--sel);color:var(--on-sel);box-shadow:none}
+.btn{border-radius:4px;font-weight:600;border:1.5px solid var(--ctl-border)}.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--sel);border-color:var(--sel);color:var(--on-sel)}
+.date,.search{border-radius:4px}
+.pill{border-radius:4px}.pill.warn{border-radius:4px}
+.cap{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.rk>button{padding:20px 24px}
+.pos{color:var(--done-ink)}.neg{color:#D92D20}:root[data-theme="dark"] .neg{color:#F97066}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .neg{color:#F97066}}
+.dots i.on{background:var(--blue);border-color:var(--blue)}
+.dot{background:var(--blue)}
+/* details panel */
+.d2{gap:28px;padding:32px 36px 36px;border-top:1px solid var(--row-line);background:var(--detail)}
+.dhead{gap:14px}.dtop{font-size:15px;color:var(--muted)}.dtop strong{font-family:var(--display);color:var(--ink);font-weight:600;font-size:18px}
+.chk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pcol{padding:18px 24px 20px;border-left:1px solid var(--line)}.pcol:first-child{border-left:0;padding-left:0}
+.pch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.pch>span:first-child{font-family:var(--display);font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.pcn{font-size:13px;font-weight:600;color:var(--muted)}
+.pcol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14.5px;line-height:1.45}
+.ck{display:grid;grid-template-columns:20px 1fr;align-items:baseline}.ck::before{font-weight:700}
+.ck.y::before{content:"✓";color:var(--done-ink)}.ck.n::before{content:"–";color:var(--muted)}.ck.u::before{content:"?";color:var(--muted)}.ck.n,.ck.u{color:var(--muted)}
+.secs{border-top:0}
+.sec>summary,.sec.flat{display:grid;grid-template-columns:18px 140px minmax(0,1fr);gap:0 14px;padding:18px 4px;font-size:15px;align-items:baseline;border-radius:4px}
+.sec{border-bottom:1px solid var(--line)}
+.sec>summary:hover{background:var(--row-open)}.sec>summary:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.sec>summary::before{color:var(--blue)}
+.sect{font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:-.01em}.secl{color:var(--ink);opacity:.85}
+.secb{gap:24px;padding:8px 4px 36px 36px}
+.dealhead{font-family:var(--display);font-size:16px;font-weight:600;padding-top:20px}.dealrow{gap:32px 56px}
+.mini{border-radius:6px}.bt table{font-size:13.5px}
+.sbody{padding-bottom:22px;gap:4px}.sd{font-weight:600}.st{font-weight:600}
+.note{line-height:1.65;font-size:13.5px}
+.btn.more{margin:2px 0 14px 28px;height:32px;font-size:12.5px}
+@media (max-width:900px){.chk3{grid-template-columns:1fr}.pcol{border-left:0;padding-left:0;border-top:1px solid var(--line)}.pcol:first-child{border-top:0}}
+@media (max-width:700px){.d2{padding:22px 16px 26px}.sec>summary,.sec.flat{grid-template-columns:18px 1fr}.secl{grid-column:2}.secb{padding:4px 0 26px}.rk>button{padding:16px}.stat{padding:2px 14px}h1{font-size:23px}}
+/* ---- market language: green/red, candles for dots, chart-paper grid, ticker strip ---- */
+:root{--blue:#0A7A4B;--blue-hover:#075F3A;--active-bg:#E7F5EE;--active-ink:#0A6A41;--hi-bg:#E7F5EE;--done-ink:#0A7A4B;--done-bg:#E7F5EE;--down:#C8322B;--grid:rgba(10,122,75,.07);--candle-off:#C9D1CC}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:#3DD68C;--blue-hover:#6BE3A8;--active-bg:rgba(61,214,140,.13);--active-ink:#6BE3A8;--hi-bg:rgba(61,214,140,.13);--done-ink:#3DD68C;--done-bg:rgba(61,214,140,.12);--down:#FF6B5E;--grid:rgba(61,214,140,.06);--candle-off:#3A4140}}
+:root[data-theme="dark"]{--blue:#3DD68C;--blue-hover:#6BE3A8;--active-bg:rgba(61,214,140,.13);--active-ink:#6BE3A8;--hi-bg:rgba(61,214,140,.13);--done-ink:#3DD68C;--done-bg:rgba(61,214,140,.12);--down:#FF6B5E;--grid:rgba(61,214,140,.06);--candle-off:#3A4140}
+body{position:relative}
+body::after{content:"";position:absolute;inset:0 0 auto 0;height:420px;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+.wrap{position:relative;z-index:0}
+.neg,.down{color:var(--down)!important}.up{color:var(--done-ink)}
+.dots{gap:3px;align-items:flex-end;height:16px}
+.dots i{width:6px;height:15px;border-radius:1.5px;border:1.5px solid var(--candle-off);background:transparent}
+.dots i.on{background:var(--blue);border-color:var(--blue)}
+.dots i.nd{border-style:dashed;opacity:.8;height:11px}
+.dots i:nth-child(even){height:12px}.dots i.on:nth-child(3n){height:16px}
+.market{display:flex;flex-wrap:wrap;gap:0;padding:0;overflow:hidden;background:var(--card)}
+.tk{display:flex;align-items:baseline;gap:8px;padding:11px 20px;border-left:1px solid var(--line);font-size:13.5px}.tk:first-child{border-left:0}
+.tkl{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.tk b{font-weight:600}.tku{color:var(--done-ink)}.tkd{color:var(--down)}.tkx{color:var(--muted)}
+.sbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:720px}
+.sseg{display:flex;flex-direction:column;gap:6px}.ssl{font-size:12px;font-weight:600;color:var(--muted)}
+.sst{height:8px;border-radius:2px;background:var(--row-line);overflow:hidden}
+.ssf{display:block;height:100%;background:var(--blue);border-radius:2px}
+.stat:first-child b{color:var(--blue)}
+@media (max-width:700px){.tk{padding:9px 14px;flex:1 1 100%;border-left:0;border-top:1px solid var(--line)}.tk:first-child{border-top:0}.sbar{gap:12px}}
+/* ---- slightly tighter, mostly the details panel ---- */
+body{font-size:14.5px;line-height:1.5}
+.rk>button{padding:16px 22px}
+.d2{gap:18px;padding:22px 28px 24px}
+.dhead{gap:10px}.dtop strong{font-size:17px}
+.sbar{gap:18px;max-width:600px}.sseg{gap:4px}.sst{height:6px}
+.chk3{margin-top:4px}
+.pcol{padding:12px 20px 14px}
+.pch{margin-bottom:8px}.pch>span:first-child{font-size:15.5px}
+.pcol ul{gap:6px;font-size:14px;line-height:1.4}
+.sec>summary,.sec.flat{padding:12px 4px;font-size:14.5px;grid-template-columns:16px 120px minmax(0,1fr)}
+.sect{font-size:15px}
+.secb{gap:16px;padding:4px 4px 22px 32px}
+.dealhead{padding-top:12px;font-size:15px}.dealrow{gap:20px 40px}
+.sbody{padding-bottom:14px;gap:2px}
+.col{padding-top:6px}.cap{margin-bottom:8px}
+.note{margin-top:6px;line-height:1.55}
+.btn.more{margin:0 0 10px 28px}
+@media (max-width:700px){.d2{padding:16px 14px 18px}.sec>summary,.sec.flat{grid-template-columns:16px 1fr}}
 </style>
 </head>
 <body>
@@ -433,16 +538,29 @@ h1{font-size:21px}.sub{font-size:13px;margin-top:2px}
       h("p", { class: "note", text: "Last 3 months: " + pct(e.rs.now) + " vs the index. + means the stock did better." })]);
   }
 
+  var ALLSTEPS = {};
+  function joined(steps) {                        // the same step on the same day (several filings) shows once
+    var out = [];
+    steps.forEach(function (s) {
+      var l = out[out.length - 1];
+      if (l && l.date === s.date && l.label === s.label) { if (s.pdf && l.pdfs.indexOf(s.pdf) < 0) l.pdfs.push(s.pdf); if ((s.summary || "").length > (l.summary || "").length) l.summary = s.summary; return; }
+      out.push({ date: s.date, label: s.label, summary: s.summary, pdfs: s.pdf ? [s.pdf] : [] });
+    });
+    return out;
+  }
   function timeline(e) {
     var col = h("div", { class: "col" }, [h("span", { class: "cap", text: "Progress, step by step" })]);
-    e.steps.forEach(function (s, i) {
-      var last = i === e.steps.length - 1;
+    var key = e.symbol + e.kind + (e.steps[0] || {}).date, all = joined(e.steps), list = all, hidden = 0;
+    if (all.length > 6 && !ALLSTEPS[key]) { hidden = all.length - 5; list = [all[0]].concat(all.slice(-4)); }
+    list.forEach(function (s, i) {
+      var last = i === list.length - 1;
+      if (hidden && i === 1) col.appendChild(h("button", { type: "button", class: "btn more", onclick: function (ev) { ev.stopPropagation(); ALLSTEPS[key] = true; render(); } }, ["Show all " + all.length + " steps (" + hidden + " more)"]));
       col.appendChild(h("div", { class: "step" }, [
         h("div", { class: "rail" }, [h("span", { class: "dot" }), h("span", { class: "line", style: last ? "background:transparent" : "" })]),
         h("div", { class: "sbody" }, [
           h("div", { class: "row", style: "gap:10px;align-items:baseline" }, [h("span", { class: "sd", text: fmtDate(s.date) }), h("span", { class: "st", text: s.label })]),
           h("span", { class: "ss", text: s.summary || "" }),
-          s.pdf ? h("a", { href: s.pdf, target: "_blank", rel: "noopener", style: "font-size:13px;font-weight:500", text: "View filing" }) : null
+          s.pdfs.length ? h("span", { class: "row", style: "gap:10px" }, s.pdfs.map(function (u, k) { return h("a", { href: u, target: "_blank", rel: "noopener", style: "font-size:13px;font-weight:500", text: s.pdfs.length > 1 ? "Filing " + (k + 1) : "View filing" }); })) : null
         ])
       ]));
     });
@@ -737,15 +855,63 @@ h1{font-size:21px}.sub{font-size:13px;margin-top:2px}
   function sinceTxt(r) {
     return st.per && r.since != null ? "Since then " + pct(r.since) + (r.vs != null ? " (" + pct(r.vs) + " vs Nifty 500)" : "") : null;
   }
-  function detail(r) {
-    var s = r.s, i = INSBY[s], kids = [whys(r), checklist(r), st.per ? h("p", { class: "note", style: "flex:1 1 100%;margin:0", text: "The dots and reasons are as they stood on " + fmtDate(PAST[st.per].date) + ". The results, trades and deals below are today's." }) : null, bizPanel(s)];
-    if (i) { kids.push(iTrades(i)); kids.push(iSide(i)); }
-    var rt = rsTable({ rs: rsOf(s) }); if (rt && rsOf(s)) kids.push(h("div", { class: "col", style: "flex:1 1 100%;min-width:0" }, [rt]));
-    (DEALS[s] || []).forEach(function (e) {
-      kids.push(h("div", { class: "dealhead", text: (e.kind === "buyback" ? "Buyback" : "Preferential issue") + " · " + e.subtype + " · " + e.stage + (e.price != null ? " · " + inr(e.price) : "") + (e.size_cr != null ? " · " + inr(e.size_cr, 1) + " Cr" : "") + " · " + e.buyer }));
-      kids.push(timeline(e)); kids.push(side(e));
+  var SECOPEN = {};
+  function section(key, title, line, body) {      // a heading that always shows its key line; click to open the rest
+    if (!body) return h("div", { class: "sec flat" }, [h("span", { class: "sect", text: title }), h("span", { class: "secl", text: line })]);
+    var d = h("details", { class: "sec" }, [h("summary", {}, [h("span", { class: "sect", text: title }), h("span", { class: "secl", text: line })]), h("div", { class: "secb" }, body)]);
+    if (SECOPEN[key]) d.open = true;
+    d.addEventListener("toggle", function () { SECOPEN[key] = d.open; });
+    return d;
+  }
+  function checks(r) {                            // every dot with its own short reason
+    var x = cur(r), t = x.t, tr = r.tr || {}, wrap = h("div", { class: "chk3" });
+    PN.forEach(function (p, k) {
+      wrap.appendChild(h("div", { class: "pcol" }, [
+        h("div", { class: "pch" }, [h("span", { text: p[1] }), h("span", { class: "pcn", text: x.n[k] + " of " + t[p[0]].length })]),
+        h("ul", {}, t[p[0]].map(function (v, i) {
+          var why = (tr[p[0]] || [])[i], name = NM[p[0]][i];
+          return h("li", { class: "ck " + (v ? "y" : v == null ? "u" : "n"), title: name }, [why || name + (v == null ? " (no data)" : "")]);
+        }))]));
     });
-    return h("div", { class: "detail" }, kids.filter(Boolean));
+    return wrap;
+  }
+  function detail(r) {
+    var s = r.s, i = INSBY[s], x = cur(r), b = BIZ[s], p = PX[s] || {}, rs = rsOf(s), deals = DEALS[s] || [], key = s + ":";
+    var top = [h("strong", { text: "Score " + x.score.toFixed(0) }), " · weakest pillar " + weakest(x.n) + "%"];
+    [["", p.mcap, function (v) { return inr(v, 0) + " Cr"; }], ["P/E ", met(s, "pe"), function (v) { return v.toFixed(1); }], ["ROE ", b && b.roe, function (v) { return v.toFixed(1) + "%"; }],
+     ["Traded ", p.adv50, function (v) { return inr(v, v < 1 ? 2 : 1) + " Cr a day"; }]].forEach(function (a) { if (a[1] != null) top.push(" · " + a[0] + a[2](a[1])); });
+    var pr = (DATA.promoters || {})[s];
+    if (pr) top.push(" · ", h("span", { title: "Promoter and promoter group holding, latest shareholding pattern" }, ["Promoters " + pr[0].toFixed(1) + "% ", h("span", { class: "small", text: "(" + qName(pr[1]) + ")" })]));
+    var fill = [x.n[0] / 4, x.n[1] / 5, x.n[2] ? 1 : 0];
+    var bar = h("div", { class: "sbar", title: "Price " + x.n[0] + "/4 · Growth " + x.n[1] + "/5 · Activity " + x.n[2] + "/3" }, PN.map(function (q, k) {
+      return h("span", { class: "sseg" }, [h("span", { class: "ssl", text: q[1] }), h("span", { class: "sst" }, [h("span", { class: "ssf", style: "width:" + Math.round(fill[k] * 100) + "%" })])]);
+    }));
+    var head = [h("div", { class: "dtop" }, top), bar];
+    if (x.then && changed(r)) head.push(h("div", { class: "small", text: "Since " + fmtDate(CMPDATE) + ": " + changed(r) + (x.gain && x.gain.length ? " · new: " + x.gain.join(", ").toLowerCase() : "") + (x.lost && x.lost.length ? " · lost: " + x.lost.join(", ").toLowerCase() : "") }));
+    if (r.watch.length) head.push(h("div", { class: "row", style: "gap:6px" }, r.watch.map(function (f) { return h("span", { class: "pill warn", text: f }); })));
+    (r.notes || []).forEach(function (n) { head.push(h("div", { class: "small soft", text: n })); });
+    if (st.per) head.push(h("p", { class: "note", style: "margin:0", text: "The dots and reasons are as they stood on " + fmtDate(PAST[st.per].date) + ". Business, deals, insiders and strength below are today's." }));
+    head.push(checks(r));
+    var secs = [];
+    var bp = bizPanel(s);
+    if (bp) secs.push(section(key + "biz", "Business", b ? ["Sales " + inr(b.sales, 0) + " Cr" + (b.sales_g != null ? " (" + gTxt(b.sales_g) + ")" : ""), "Op. profit " + inr(b.op, 0) + " Cr" + (b.op_g != null ? " (" + gTxt(b.op_g) + ")" : ""),
+      b.margin != null ? "Margin " + b.margin + "%" : null, b.debt != null ? (b.debt === 0 ? "No borrowings" : "Borrowings " + inr(b.debt, 0) + " Cr") : null, "12 months to " + qName(b.last)].filter(Boolean).join(" · ") : "Size and price", [bp]));
+    if (deals.length) {
+      var d0 = deals.slice().sort(function (a, c) { return a.last_date < c.last_date ? 1 : -1; })[0], ls = d0.steps[d0.steps.length - 1] || {};
+      var body = [];
+      deals.forEach(function (e) {
+        body.push(h("div", { class: "dealhead", text: (e.kind === "buyback" ? "Buyback" : "Preferential issue") + " · " + e.subtype + " · " + e.stage + (e.price != null ? " · " + inr(e.price) : "") + (e.size_cr != null ? " · " + inr(e.size_cr, 1) + " Cr" : "") + " · " + e.buyer }));
+        body.push(h("div", { class: "dealrow" }, [timeline(e), side(e)]));
+      });
+      secs.push(section(key + "deals", "Deals (" + deals.length + ")", (d0.kind === "buyback" ? "Buyback" : "Preferential") + " · " + d0.subtype + (d0.price != null ? " · " + inr(d0.price) : "") + (d0.size_cr != null ? " · " + inr(d0.size_cr, 1) + " Cr" : "") + " · latest: " + fmtDate(ls.date) + " " + (ls.label || "").toLowerCase(), body));
+    } else secs.push(section(key + "deals", "Deals", "No buybacks or preferential issues in 2 years", null));
+    if (i) {
+      var y = i.periods["365"];
+      secs.push(section(key + "ins", "Insiders", "12 months: bought " + inr(y.buy_cr, 2) + " Cr, sold " + inr(y.sell_cr, 2) + " Cr · " + y.buyers + (y.buyers === 1 ? " buyer" : " buyers") + (y.last_buy ? " · last buy " + fmtDate(y.last_buy) : "") + (y.pledges ? " · " + y.pledges + " pledge filing(s)" : ""), [h("div", { class: "dealrow" }, [iTrades(i), iSide(i)])]));
+    } else secs.push(section(key + "ins", "Insiders", "No insider trades on record in 12 months", null));
+    var rt = rs ? rsTable({ rs: rs }) : null, f0 = rs && rs.falls && rs.falls[rs.falls.length - 1];
+    if (rt) secs.push(section(key + "rs", "Strength", (rs.rank != null ? "Rank " + rs.rank + "/99 · " : "") + "last 3 months " + pct(rs.now) + " vs Nifty 500" + (f0 ? " · last fall " + pct(f0.during) + (f0.after != null ? ", after " + pct(f0.after) : "") : ""), [rt]));
+    return h("div", { class: "detail d2" }, [h("div", { class: "dhead" }, head), h("div", { class: "secs" }, secs)]);
   }
   function listHead() {                           // what each column of the list is
     var dot = function (v, text) { return h("span", { style: "white-space:nowrap" }, [dots([v]), text]); };
@@ -828,13 +994,17 @@ h1{font-size:21px}.sub{font-size:13px;margin-top:2px}
     var pct = function (v) { return v == null ? "–" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%"; };
     var px = function (v) { return v == null ? "–" : "₹" + Number(v).toLocaleString("en-IN", { maximumFractionDigits: 2 }); };
     if (!rows.length) { box.appendChild(h("div", { class: "empty", text: "Nothing yet. Companies appear here on the day they join your list." })); return; }
-    var head = ["Joined", "Company", "Your status", "Dots then → now", "Why it joined", "Price then → now", "Since", "Vs market", "On list", "Decide now"];
+    var head = ["Joined", "Company", "Your status", "Market cap", "Dots then → now", "Why it joined", "Price then → now", "Since", "Vs market", "On list", "Decide now"];
     var t = h("table", { class: "study" }, [h("tr", {}, head.map(function (c) { return h("th", { text: c }); }))]);
     rows.forEach(function (r) {
-      t.appendChild(h("tr", {}, [
+      var full = RK[r.s], open = st.sopen === r.s, mc = PX[r.s] && PX[r.s].mcap;
+      var toggle = function () { st.sopen = open ? null : r.s; render(); };
+      t.appendChild(h("tr", { class: "srow" + (open ? " open" : "") + (full ? " click" : ""), onclick: full ? toggle : null }, [
         h("td", { "data-l": "Joined", text: fmtDate(r.joined) + (r.seed ? " *" : "") }),
-        h("td", { class: "co" }, [h("span", { class: "name", text: nice(r.co) }), " ", h("span", { class: "sym", text: r.s })]),
+        h("td", { class: "co" }, [full ? h("button", { type: "button", class: "sname", "aria-expanded": String(open), onclick: function (ev) { ev.stopPropagation(); toggle(); } }, [h("span", { class: "name", text: nice(r.co) }), " ", h("span", { class: "sym", text: r.s }), h("span", { class: "chev", "aria-hidden": "true", text: open ? " ▴" : " ▾" })])
+                                     : h("span", {}, [h("span", { class: "name", text: nice(r.co) }), " ", h("span", { class: "sym", text: r.s })])]),
         h("td", {}, [h("span", { class: "pill" + (r.status ? " done" : " warn"), text: lab(r) })]),
+        h("td", { "data-l": "Market cap", text: mc ? inr(mc, 0) + " Cr" : "–" }),
         h("td", { "data-l": "Dots then → now", text: (r.dots_join || "–") + " → " + (r.dots_now || "–") }),
         h("td", { class: "why", text: r.why || "" }),
         h("td", { "data-l": "Price", text: px(r.px_join) + " → " + px(r.px_now) }),
@@ -842,6 +1012,7 @@ h1{font-size:21px}.sub{font-size:13px;margin-top:2px}
         h("td", { "data-l": "Vs market", class: sgn(r.vs), text: pct(r.vs) }),
         h("td", { "data-l": "On list", text: r.on_list ? "yes" : "no" }),
         h("td", {}, r.decide ? [h("span", { class: "pill warn", style: "white-space:normal", text: "Decide now: " + r.decide })] : [])]));
+      if (open && full) t.appendChild(h("tr", { class: "sdet" }, [h("td", { class: "dt", colspan: String(head.length) }, [detail(full)])]));
     });
     box.appendChild(t);
     if (rows.some(function (r) { return r.seed; })) box.appendChild(h("p", { class: "small", text: "* On the list when the study list started; joined some time after the last month-end list." }));
@@ -903,8 +1074,10 @@ h1{font-size:21px}.sub{font-size:13px;margin-top:2px}
     var m = DATA.market, f = m && m.falls.length ? m.falls[m.falls.length - 1] : null;
     if (!m) return;
     $("market").hidden = false;
-    $("market").appendChild(h("strong", { text: "Nifty 500: " + pct(m.from_high) + " from its 12-month high" }));
-    $("market").appendChild(document.createTextNode(" (as of " + fmtDate(m.date) + ")." + (f ? " Last fall: " + fmtDate(f.high) + " to " + fmtDate(f.low) + ", " + pct(f.pct) + (f.ended ? "." : ", not over yet.") : "")));
+    var tk = function (lab, v, extra) { return h("span", { class: "tk" }, [h("span", { class: "tkl", text: lab }), h("b", { class: v == null ? "" : v >= 0 ? "tku" : "tkd", text: (v == null ? "" : (v >= 0 ? "▲ " : "▼ ") + pct(v)) }), extra ? h("span", { class: "tkx", text: extra }) : null]); };
+    $("market").appendChild(tk("NIFTY 500", m.from_high, "from 12-month high"));
+    if (f) $("market").appendChild(tk("LAST FALL", f.pct, fmtDate(f.high) + " – " + fmtDate(f.low) + (f.ended ? "" : ", not over yet")));
+    $("market").appendChild(h("span", { class: "tk" }, [h("span", { class: "tkl", text: "AS OF" }), h("span", { class: "tkx", text: fmtDate(m.date) })]));
   })();
   $("meta").textContent = "NSE companies with insider buying, buybacks or preferential issues · Last updated " + (DATA.generated_at || "never");
   fBuild(); render();
