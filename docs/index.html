@@ -224,6 +224,7 @@ body::after{content:"";position:absolute;inset:0 0 auto 0;height:420px;z-index:-
 .sst{height:8px;border-radius:2px;background:var(--row-line);overflow:hidden}
 .ssf{display:block;height:100%;background:var(--blue);border-radius:2px}
 .stat:first-child b{color:var(--blue)}
+.pill.prom{background:var(--active-bg);color:var(--active-ink);font-size:12.5px;padding:3px 9px;margin:0 4px;vertical-align:2px}
 @media (max-width:700px){.tk{padding:9px 14px;flex:1 1 100%;border-left:0;border-top:1px solid var(--line)}.tk:first-child{border-top:0}.sbar{gap:12px}}
 /* ---- slightly tighter, mostly the details panel ---- */
 body{font-size:14.5px;line-height:1.5}
@@ -881,7 +882,7 @@ body{font-size:14.5px;line-height:1.5}
     [["", p.mcap, function (v) { return inr(v, 0) + " Cr"; }], ["P/E ", met(s, "pe"), function (v) { return v.toFixed(1); }], ["ROE ", b && b.roe, function (v) { return v.toFixed(1) + "%"; }],
      ["Traded ", p.adv50, function (v) { return inr(v, v < 1 ? 2 : 1) + " Cr a day"; }]].forEach(function (a) { if (a[1] != null) top.push(" · " + a[0] + a[2](a[1])); });
     var pr = (DATA.promoters || {})[s];
-    if (pr) top.push(" · ", h("span", { title: "Promoter and promoter group holding, latest shareholding pattern" }, ["Promoters " + pr[0].toFixed(1) + "% ", h("span", { class: "small", text: "(" + qName(pr[1]) + ")" })]));
+    if (pr) top.splice(1, 0, " ", h("span", { class: "pill prom", title: "Promoter and promoter group holding, latest shareholding pattern (" + qName(pr[1]) + ")" }, ["Promoters " + pr[0].toFixed(1) + "%"]));
     var fill = [x.n[0] / 4, x.n[1] / 5, x.n[2] ? 1 : 0];
     var bar = h("div", { class: "sbar", title: "Price " + x.n[0] + "/4 · Growth " + x.n[1] + "/5 · Activity " + x.n[2] + "/3" }, PN.map(function (q, k) {
       return h("span", { class: "sseg" }, [h("span", { class: "ssl", text: q[1] }), h("span", { class: "sst" }, [h("span", { class: "ssf", style: "width:" + Math.round(fill[k] * 100) + "%" })])]);
