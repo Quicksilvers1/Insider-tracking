@@ -245,9 +245,33 @@ body{font-size:14.5px;line-height:1.5}
 .note{margin-top:6px;line-height:1.55}
 .btn.more{margin:0 0 10px 28px}
 @media (max-width:700px){.d2{padding:16px 14px 18px}.sec>summary,.sec.flat{grid-template-columns:16px 1fr}}
+
+/* ---- compact bar on scroll, sticky column headers ---- */
+.mini-bar{position:fixed;left:0;right:0;top:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(16,24,40,.07);padding-top:env(safe-area-inset-top,0px)}
+.mini-in{max-width:1680px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:14px}
+@media (min-width:900px){.mini-in{padding-left:32px;padding-right:32px}}
+.mini-t{font-family:var(--display);font-size:16px;font-weight:600;white-space:nowrap}
+.mini-views{gap:6px;flex-wrap:nowrap}.mini-views .chip{height:30px;font-size:12.5px;padding:0 11px}
+.mini-s{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mini-q{margin-left:auto;height:32px}.mini-q input{width:190px;font-size:13px}
+#miniTop{height:32px;font-size:12.5px;white-space:nowrap}
+body.compact .lh{position:sticky;top:var(--miniH,48px);z-index:20;font-size:0;line-height:0;padding-top:9px;padding-bottom:9px;border-radius:0;box-shadow:0 1px 0 var(--line)}
+body.compact .lh b{font-size:11.5px;line-height:1.4;margin:0}body.compact .lh .key{display:none}
+body.compact .study>tr:first-child>th{position:sticky;top:var(--miniH,48px);z-index:20;background:var(--card);box-shadow:0 1px 0 var(--line)}
+@media (min-width:1100px){#studyTable.bt{overflow:visible}}
+@media (max-width:900px){.mini-t,#miniTop,.mini-q{display:none}.mini-in{flex-wrap:wrap;gap:6px 10px}.mini-s{flex:1 1 100%;font-size:12px}body.compact .lh{display:none}}
 </style>
 </head>
 <body>
+<div class="mini-bar" id="mini" hidden>
+  <div class="mini-in">
+    <strong class="mini-t">Tracker</strong>
+    <div class="row mini-views"><button class="chip" type="button" data-view="list">My list</button><button class="chip" type="button" data-view="imp">What improved</button><button class="chip" type="button" data-view="study">Study list</button></div>
+    <span class="mini-s" id="miniStats"></span>
+    <label class="search mini-q"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="miniQ" placeholder="Search any NSE stock" aria-label="Search any NSE stock"></label>
+    <button class="btn" type="button" id="miniTop" aria-label="Back to the top">↑ Top</button>
+  </div>
+</div>
 <div class="wrap">
   <div class="top">
     <div>
@@ -943,6 +967,9 @@ body{font-size:14.5px;line-height:1.5}
     var P = st.per ? PAST[st.per] : null;
     $("cmp").textContent = (st.per ? (P ? "As it stood on " + fmtDate(P.date) + ". " : "") : "") + (c ? "(" + fmtDate(CMPDATE) + ")" : CMPWAIT ? "Loading the earlier list…" : P || !st.per ? "No earlier list to compare with." : "");
     $("sImp").textContent = c ? main.filter(function (r) { return cur(r).imp != null; }).length : "—";
+    var mk = DATA.market;
+    $("miniStats").textContent = on.length + " on list · " + $("sNew").textContent + " new · " + $("sImp").textContent + " improved" + (mk && mk.from_high != null ? " · Nifty 500 " + pct(mk.from_high) + " from high" : "");
+    if (document.activeElement !== $("miniQ")) $("miniQ").value = st.q;
     $("pastNote").hidden = !(st.per && st.all);
     var study = st.view === "study" && !st.all;
     $("studyBox").hidden = !study; $("list").hidden = study; $("count").closest(".top").hidden = study;
@@ -1040,6 +1067,20 @@ body{font-size:14.5px;line-height:1.5}
   $("within").onchange = function (ev) { st.within = ev.target.value; render(); };
   $("sort").onchange = function (ev) { st.sort = ev.target.value; render(); };
   $("scanOnly").onclick = function () { st.scan = !st.scan; render(); };
+  $("miniQ").oninput = function (ev) { $("q").value = ev.target.value; $("q").oninput({ target: $("q") }); };
+  $("miniTop").onclick = function () { window.scrollTo({ top: 0, behavior: "smooth" }); };
+  (function () {                                  // the compact bar shows once the main controls scroll away
+    var bar = document.querySelector(".card.bar"), mini = $("mini");
+    if (!bar) return;
+    var check = function () {
+      var show = bar.getBoundingClientRect().bottom < 0;
+      if (show === !mini.hidden) return;
+      mini.hidden = !show; document.body.classList.toggle("compact", show);
+      if (show) document.documentElement.style.setProperty("--miniH", mini.offsetHeight + "px");
+    };
+    window.addEventListener("scroll", check, { passive: true }); window.addEventListener("resize", check); check();
+    if (window.IntersectionObserver) new IntersectionObserver(check).observe(bar);      // a second trigger, for browsers that batch scroll events
+  })();
   $("q").oninput = function (ev) { st.q = ev.target.value; if (st.q.trim().length >= 2 && !st.per) loadOthers(); render(); };
   $("every").onchange = function (ev) { st.every = ev.target.checked; if (st.every) loadOthers(); render(); };
   $("copyBtn").onclick = function () { var s = syms(shown().map(function (r) { return { symbol: r.s }; })); copy(s.join("\n"), "Copied " + s.length + " symbols"); };
