@@ -260,6 +260,33 @@ body.compact .lh b{font-size:11.5px;line-height:1.4;margin:0}body.compact .lh .k
 body.compact .study>tr:first-child>th{position:sticky;top:var(--miniH,48px);z-index:20;background:var(--card);box-shadow:0 1px 0 var(--line)}
 @media (min-width:1100px){#studyTable.bt{overflow:visible}}
 @media (max-width:900px){.mini-t,#miniTop,.mini-q{display:none}.mini-in{flex-wrap:wrap;gap:6px 10px}.mini-s{flex:1 1 100%;font-size:12px}body.compact .lh{display:none}}
+/* market gate (Ani's EM / 52WH-L / 4.5r rules) */
+:root{--z4:#047857;--z3:#15803D;--z2:#B45309;--z1:#C2410C;--z0:#B91C1C;--zbg4:#ECFDF5;--zbg3:#F0FDF4;--zbg2:#FFFBEB;--zbg1:#FFF7ED;--zbg0:#FEF2F2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--z4:#34D399;--z3:#86EFAC;--z2:#FBBF24;--z1:#FB923C;--z0:#F87171;--zbg4:rgba(52,211,153,.14);--zbg3:rgba(134,239,172,.12);--zbg2:rgba(251,191,36,.13);--zbg1:rgba(251,146,60,.14);--zbg0:rgba(248,113,113,.14)}}
+:root[data-theme="dark"]{--z4:#34D399;--z3:#86EFAC;--z2:#FBBF24;--z1:#FB923C;--z0:#F87171;--zbg4:rgba(52,211,153,.14);--zbg3:rgba(134,239,172,.12);--zbg2:rgba(251,191,36,.13);--zbg1:rgba(251,146,60,.14);--zbg0:rgba(248,113,113,.14)}
+.gate{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.gate-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.gate-h h2{margin:0;font-family:"Bricolage Grotesque",Inter,system-ui,sans-serif;font-size:18px;font-weight:600}
+.gate-h span{font-size:12.5px;color:var(--muted)}
+.gtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gt{border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.gt .gl{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.gt .gv{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0}
+.gt .gz{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px}
+.gt .gs{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+.z4{color:var(--z4);background:var(--zbg4)}.z3{color:var(--z3);background:var(--zbg3)}.z2{color:var(--z2);background:var(--zbg2)}.z1{color:var(--z1);background:var(--zbg1)}.z0{color:var(--z0);background:var(--zbg0)}
+.gchart{position:relative;min-width:0}
+.gchart svg{display:block;width:100%;height:260px}
+.gchart .gcap{font-size:11.5px;color:var(--muted)}
+.gchart .gtip{position:absolute;top:8px;left:0;z-index:2;min-width:168px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);box-shadow:0 4px 14px rgba(16,24,40,.14);font-size:12px;line-height:1.5;color:var(--ink);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
+.gchart .gtip b{display:block;font-size:12.5px}
+.gchart .gtip .gk{color:var(--muted)}
+.grange{display:flex;gap:6px}
+.grange .chip{height:28px;padding:0 10px;font-size:12px}
+.views{display:flex;gap:8px;flex-wrap:wrap}
+.views .chip{height:40px;padding:0 18px;font-size:14px}
+.swing-next{font-size:13px;color:var(--muted);margin:0}
+@media (max-width:700px){.gtiles{grid-template-columns:1fr}.gt .gv{font-size:22px}.gchart svg{height:200px}}
 </style>
 </head>
 <body>
@@ -285,6 +312,17 @@ body.compact .study>tr:first-child>th{position:sticky;top:var(--miniH,48px);z-in
     </div>
   </div>
 
+  <div class="views" role="group" aria-label="Which workflow">
+    <button class="chip" type="button" data-wf="mid" aria-pressed="true">Mid-term investing</button>
+    <button class="chip" type="button" data-wf="swing" aria-pressed="false">Swing trading</button>
+  </div>
+
+  <div id="vSwing" hidden style="display:flex;flex-direction:column;gap:inherit">
+    <div class="card gate" id="gate" hidden></div>
+    <p class="swing-next">Coming here next: industry strength from Stockscans and your scan results.</p>
+  </div>
+
+  <div id="vMid" style="display:flex;flex-direction:column;gap:inherit">
   <div class="card market" id="market" hidden></div>
 
   <div class="card panel" id="scanPanel" hidden>
@@ -365,6 +403,7 @@ body.compact .study>tr:first-child>th{position:sticky;top:var(--miniH,48px);z-in
   <p>Insider buying counts market purchases by promoters, directors, key managers, their families and employee trusts. "Net" = selling was no more than a quarter of buying over 12 months; "strong" = also ₹1 Cr+ by promoters and family, and 3+ buyers. Deals that earn an activity dot = a buyback, or an issue promoters take part in and not paid in shares or assets, in the last 12 months; a subsidiary's own deals do not count. Strength = 3-month return ranked 1–99 against NSE stocks. Linearity = average gap of the 10-day over the 65-day average price, on days above the 65-day, over 3 years. Deal details are read by Gemini from NSE filings: check the filing before acting on any number.</p>
   <p id="bizNote">Business = company results filed with NSE, consolidated where filed. Sales and profit compare the last 12 months with the 12 before; debt is borrowings as filed in the latest balance sheet (March or September) against a year earlier, and can miss items filed elsewhere, such as under trade payables. "Sales rising" = sales up 15%+ and the latest quarter up 10%+. "Turnaround" = loss to profit. "Debt falling" = down 20%+. "Building capacity" = plant under construction is 15%+ of existing plant and up 25%+. These labels are plain rules and have not been tested on past results. Companies that file in the bank or lender format are not covered (a few ordinary companies do, such as Westlife). Red flag "Operating profit down 25%+" compares the last 12 months with the 12 before. "Profit not in cash" = operating cash flow under 30% of profit over the last 2 financial years; it is not shown when the latest year alone is fine, and becomes a grey note when money raised in the last 3 years (less loan repayments and plant spending) covers the shortfall, since a raise is often spent over a year or two. "Inventory building" = inventory up 50%+ in a year while sales grew less than half as fast. Burst = big up-days over 3 years (5–10% × 0.2, 10–19% × 0.5, 19%+ × 2): how explosive, in both directions, not how good.</p>
   </details>
+  </div>
 </div>
 
 <script src="data/events.js"></script>
@@ -1120,6 +1159,98 @@ body.compact .study>tr:first-child>th{position:sticky;top:var(--miniH,48px);z-in
     $("market").appendChild(tk("NIFTY 500", m.from_high, "from 12-month high"));
     if (f) $("market").appendChild(tk("LAST FALL", f.pct, fmtDate(f.high) + " – " + fmtDate(f.low) + (f.ended ? "" : ", not over yet")));
     $("market").appendChild(h("span", { class: "tk" }, [h("span", { class: "tkl", text: "AS OF" }), h("span", { class: "tkx", text: fmtDate(m.date) })]));
+  })();
+  (function () {                                       // market gate: Ani's rules for EM, 52WH/52WL and 4.5r
+    var g = DATA.gate;
+    if (!g || !g.sum || !g.hist || !g.hist.length) return;
+    var s = g.sum, box = $("gate");
+    box.hidden = false;
+    var emZ = function (v) { return v > 25 ? 4 : v > 15 ? 3 : v >= 12 ? 2 : v >= 9.5 ? 1 : 0; };
+    var emText = function (v) { return ["avoid longs", "choppy", "progressive", "best swing", "extremely strong"][emZ(v)]; };
+    var wlZ = function (wh, wl) { var n = (wl > 1) + (wl > wh); return n === 0 ? 3 : n === 1 ? 2 : 0; };
+    var rZ = function (r) { return r == null ? 1 : r > 400 ? 4 : r >= 200 ? 3 : r > 150 ? 2 : r >= 50 ? 1 : 0; };
+    var tile = function (lab, val, zone, text, small) {
+      return h("div", { class: "gt" }, [h("span", { class: "gl", text: lab }), h("span", { class: "gv", text: val }),
+        h("span", { class: "gz z" + zone, text: text }), small ? h("span", { class: "gs", text: small }) : null]);
+    };
+    box.appendChild(h("div", { class: "gate-h" }, [h("h2", { text: "Market gate" }),
+      h("span", { text: "Your rules · NSE closing prices of " + fmtDate(s.day) + " · main-board stocks" })]));
+    box.appendChild(h("div", { class: "gtiles" }, [
+      tile("EM", s.em.toFixed(1), emZ(s.em), s.em_zone, "Zones: >25 · >15 · 12–15 · 9.5–12 · <9.5"),
+      tile("52WH / 52WL", s.wh.toFixed(1) + "% / " + s.wl.toFixed(1) + "%", wlZ(s.wh, s.wl), s.wl_zone, "Weak if 52WL > 1% and/or 52WL > 52WH"),
+      tile("4.5r", s.r45 == null ? "–" : String(s.r45), rZ(s.r45), s.r45_zone, "Supporting role: >400 strong · 200–400 OK to good · 50–150 weak to OK")]));
+    var wrap = h("div", { class: "gchart" }), tip = h("span", { class: "gtip" });
+    var range = h("div", { class: "grange" });
+    var spans = [["3M", 63], ["1Y", 252], ["3Y", 756], ["All", 1e9]], cur = 252;
+    box.appendChild(h("div", { class: "gate-h" }, [h("span", { text: "EM history, with your cut-offs" }), range]));
+    box.appendChild(wrap);
+    var NS = "http://www.w3.org/2000/svg";
+    var sv = function (tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); return e; };
+    function draw() {
+      wrap.textContent = "";
+      var rows = g.hist.slice(-cur), W = 1000, H = 260, pl = 34, pr = 8, pt = 10, pb = 20;
+      var peak = Math.max.apply(null, rows.map(function (r) { return r[1]; })), top = peak > 40 ? 40 : 30;   // your cut-offs stay readable; bigger spikes are cut off at the top
+      var x = function (i) { return pl + (W - pl - pr) * (rows.length < 2 ? 0 : i / (rows.length - 1)); };
+      var y = function (v) { return pt + (H - pt - pb) * (1 - Math.min(v, top) / top); };
+      var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none", role: "img", "aria-label": "EM history" });
+      [[25, "--z4"], [15, "--z3"], [12, "--z2"], [9.5, "--z1"]].forEach(function (c) {
+        if (c[0] > top) return;
+        svg.appendChild(sv("line", { x1: pl, x2: W - pr, y1: y(c[0]), y2: y(c[0]), stroke: "var(" + c[1] + ")", "stroke-width": 1, "stroke-dasharray": "4 4", "vector-effect": "non-scaling-stroke" }));
+        var t = sv("text", { x: pl - 4, y: y(c[0]) + 4, "text-anchor": "end", "font-size": 11, fill: "var(" + c[1] + ")" }); t.textContent = c[0]; svg.appendChild(t);
+      });
+      var pts = rows.map(function (r, i) { return x(i).toFixed(1) + "," + y(r[1]).toFixed(1); }).join(" ");
+      svg.appendChild(sv("polyline", { points: pts, fill: "none", stroke: "var(--blue)", "stroke-width": 2, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }));
+      var yr = null;
+      rows.forEach(function (r, i) {
+        var lab = cur > 300 ? r[0].slice(0, 4) : r[0].slice(0, 7);
+        if (lab !== yr && i > 0) { var t = sv("text", { x: x(i), y: H - 5, "font-size": 11, fill: "var(--muted)" }); t.textContent = cur > 300 ? lab : fmtDate(r[0]).replace(/^\d+\s/, ""); svg.appendChild(t); }
+        yr = lab;
+      });
+      var guide = sv("line", { x1: -10, x2: -10, y1: pt, y2: H - pb, stroke: "var(--muted)", "stroke-width": 1, "vector-effect": "non-scaling-stroke", opacity: 0 }); svg.appendChild(guide);
+      var dot = sv("circle", { r: 4, fill: "var(--blue)", cx: -10, cy: -10, opacity: 0 }); svg.appendChild(dot);
+      var line = function (k, v) { return h("div", {}, [h("span", { class: "gk", text: k + " " }), v]); };
+      var show = function (i, px) {                     // px = cursor position across the chart, in screen pixels
+        var r = rows[i];
+        dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(r[1])); dot.setAttribute("opacity", 1);
+        guide.setAttribute("x1", x(i)); guide.setAttribute("x2", x(i)); guide.setAttribute("opacity", .5);
+        tip.textContent = "";
+        tip.appendChild(h("b", { text: fmtDate(r[0]) }));
+        tip.appendChild(line("EM", r[1].toFixed(1) + " · " + emText(r[1])));
+        tip.appendChild(line("52WH / 52WL", (r[2] == null ? "–" : r[2] + "%") + " / " + (r[3] == null ? "–" : r[3] + "%")));
+        tip.appendChild(line("4.5r", r[4] == null ? "–" : String(r[4])));
+        tip.hidden = false;
+        var w = wrap.clientWidth, tw = tip.offsetWidth, left = px + 14;
+        if (left + tw > w) left = px - tw - 14;       // flip to the left side near the right edge
+        tip.style.left = Math.max(0, left) + "px";
+      };
+      var hide = function () { tip.hidden = true; dot.setAttribute("opacity", 0); guide.setAttribute("opacity", 0); };
+      svg.addEventListener("pointermove", function (e) {
+        var b = svg.getBoundingClientRect(), fx = (e.clientX - b.left) / b.width * W;
+        show(Math.max(0, Math.min(rows.length - 1, Math.round((fx - pl) / (W - pl - pr) * (rows.length - 1)))), e.clientX - b.left);
+      });
+      svg.addEventListener("pointerleave", hide);
+      tip.hidden = true;
+      wrap.appendChild(svg); wrap.appendChild(tip);
+      wrap.appendChild(h("span", { class: "gcap", text: (peak > top ? "Days with EM above " + top + " are cut off at the top (highest here: " + peak.toFixed(1) + "). " : "") + "Move your mouse along the chart to see any day." }));
+    }
+    spans.forEach(function (sp) {
+      var b = h("button", { class: "chip", type: "button", text: sp[0], "aria-pressed": String(sp[1] === cur), onclick: function () {
+        cur = sp[1]; Array.prototype.forEach.call(range.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); }); draw(); } });
+      range.appendChild(b);
+    });
+    draw();
+  })();
+  (function () {                                       // two workflows: mid-term investing (the lists) and swing trading (market gate)
+    var btns = document.querySelectorAll("[data-wf]");
+    var set = function (wf, save) {
+      $("vMid").hidden = wf !== "mid"; $("vSwing").hidden = wf !== "swing";
+      Array.prototype.forEach.call(btns, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-wf") === wf)); });
+      if (wf === "swing") { $("mini").hidden = true; document.body.classList.remove("compact"); }
+      if (save) { store.set("wf", wf); if (history.replaceState) history.replaceState(null, "", wf === "swing" ? "#swing" : location.pathname + location.search); }
+    };
+    Array.prototype.forEach.call(btns, function (b) { b.onclick = function () { set(b.getAttribute("data-wf"), true); window.dispatchEvent(new Event("resize")); }; });
+    set(location.hash === "#swing" ? "swing" : store.get("wf", "mid") === "swing" ? "swing" : "mid", false);
+    window.addEventListener("hashchange", function () { set(location.hash === "#swing" ? "swing" : "mid", false); });
   })();
   $("meta").textContent = "NSE companies with insider buying, buybacks or preferential issues · Last updated " + (DATA.generated_at || "never");
   fBuild(); render();
