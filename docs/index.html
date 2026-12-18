@@ -364,7 +364,6 @@ body.compact .study>tr:first-child>th{position:sticky;top:var(--miniH,48px);z-in
   <div id="vSwing" hidden style="display:flex;flex-direction:column;gap:inherit">
     <div class="card gate" id="gate" hidden></div>
     <div class="card ind" id="ind" hidden></div>
-    <p class="swing-next">Coming here next: your scan results.</p>
   </div>
 
   <div id="vMid" style="display:flex;flex-direction:column;gap:inherit">
@@ -1315,7 +1314,7 @@ body.compact .study>tr:first-child>th{position:sticky;top:var(--miniH,48px);z-in
     inp.oninput = function () { q = inp.value.trim().toLowerCase(); draw(); };
     bar.appendChild(h("label", { class: "search" }, [inp]));
     var wrap = h("div", { class: "indt" }); box.appendChild(wrap);
-    box.appendChild(h("p", { class: "ind-note", text: "Status, as Stockscans defines it: Outperforming = score 70+, Underperforming = 30 or less; in between, Accumulating if it came up from below 30, Consolidating if it came down from above 70. 1M = change in score over a month. Click an industry to see its companies from your Industry Group Watchlist (₹1,000 Cr+), with their own price strength from NSE closing prices." }));
+    box.appendChild(h("p", { class: "ind-note", text: "Status, as Stockscans defines it: Outperforming = score 70+, Underperforming = 30 or less; in between, Accumulating if it came up from below 30, Consolidating if it came down from above 70. 1M = change in score over a month. Click an industry to see its companies from your Industry Group Watchlist scan (₹1,000 Cr+ market cap, ₹6 Cr+ traded daily), with their own price strength from NSE closing prices. Smaller or less-traded companies in the industry are not shown." }));
     var NS = "http://www.w3.org/2000/svg";
     var sv = function (tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); return e; };
     var spark = function (sp) {
@@ -1328,7 +1327,7 @@ body.compact .study>tr:first-child>th{position:sticky;top:var(--miniH,48px);z-in
     };
     var pct = function (v) { return v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(1) + "%"; };
     var members = function (r) {
-      if (!r.c.length) return h("p", { class: "ind-note", text: "None of this industry's companies are in your Industry Group Watchlist (₹1,000 Cr+ and liquid)." });
+      if (!r.c.length) return h("p", { class: "ind-note", text: "None of this industry's companies pass your Industry Group Watchlist scan (₹1,000 Cr+ market cap, ₹6 Cr+ traded daily)." });
       var t = h("table", { class: "memt" });
       t.appendChild(h("tr", {}, ["Company", "Mcap ₹ Cr", "1M", "3M", "From 52W high", "Above 50 DMA", "Above 200 DMA"].map(function (x, i) { return h("th", { class: i ? "r" : "", text: x }); })));
       r.c.forEach(function (c) {
