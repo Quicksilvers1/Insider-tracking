@@ -287,6 +287,50 @@ body.compact .study>tr:first-child>th{position:sticky;top:var(--miniH,48px);z-in
 .views .chip{height:40px;padding:0 18px;font-size:14px}
 .swing-next{font-size:13px;color:var(--muted);margin:0}
 @media (max-width:700px){.gtiles{grid-template-columns:1fr}.gt .gv{font-size:22px}.gchart svg{height:200px}}
+/* industry strength (Stockscans-style) and 200 DMA % */
+.ind{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.ind-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ind-bar .chip{height:32px;padding:0 12px;font-size:12.5px}
+.ind-bar .chip b{font-weight:700;margin-left:6px;opacity:.75}
+.ind-bar .search{height:34px}.ind-bar .search input{width:170px}
+.indt{overflow-x:auto}
+.indt table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.indt th{position:sticky;top:0;background:var(--card);text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--muted);padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+.indt th.r,.indt td.r{text-align:right}
+.indt td{padding:7px 8px;border-bottom:1px solid var(--row-line);vertical-align:middle}
+.indt tr.ir{cursor:pointer}.indt tr.ir:hover td{background:var(--row-open)}
+.indt tr.open td{background:var(--row-open)}
+.indt .nm{font-weight:600;color:var(--ink)}.indt .sec{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.sbar{display:flex;align-items:center;gap:8px;min-width:120px}
+.sbar i{flex:1;height:6px;border-radius:3px;background:var(--pill-bg);position:relative;overflow:hidden}
+.sbar i b{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.sbar span{width:34px;text-align:right;font-weight:700}
+.stc{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.spk{display:block;width:96px;height:24px}
+.indt .chg.up{color:var(--z4);font-weight:600}.indt .chg.down{color:var(--z0);font-weight:600}
+.indt tr.mem td{background:var(--detail);padding:10px 12px 14px}
+.memt{width:100%;font-size:12.5px}.memt th{position:static;cursor:default}
+.memt td,.memt th{padding:5px 8px}
+.ind-note{font-size:12px;color:var(--muted);margin:0}
+.yes{color:var(--z4);font-weight:700}.no{color:var(--muted)}
+.br{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.br-top{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.br-v{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.br-txt{font-size:13px;color:var(--muted);max-width:620px;margin:0}
+.minb{height:28px;padding:0 10px;font-size:12px;margin-left:8px}
+.gate-h .ghr{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.card.min>:not(.gate-h):not(.br-top){display:none}.card.min>.gate-h~.gate-h{display:none}.card.min .br-txt{display:none}.card.min{gap:8px}
+/* the alert when 200 DMA % is under 25 */
+.a2-back{position:fixed;inset:0;z-index:100;background:rgba(10,14,20,.55);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-left,0px))}
+.a2{position:relative;max-width:440px;width:100%;background:var(--card);border-radius:16px;padding:26px 24px 20px;text-align:center;border:2px solid var(--z4);box-shadow:0 0 0 0 var(--z4);animation:a2pulse 1.6s ease-out infinite}
+.a2 .a2k{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--z4)}
+.a2 .a2v{display:block;font-size:64px;font-weight:800;line-height:1.05;margin:6px 0 4px;color:var(--z4);font-variant-numeric:tabular-nums}
+.a2 p{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--ink)}
+.a2 .a2s{font-size:12.5px;color:var(--muted)}
+.a2 .row{justify-content:center;margin-top:16px;gap:10px}
+@keyframes a2pulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}70%{box-shadow:0 0 0 22px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+@media (prefers-reduced-motion:reduce){.a2{animation:none}}
+@media (max-width:700px){.spk{width:64px}.ind-bar .search{margin-left:0}.ind-bar .search input{width:130px}}
 </style>
 </head>
 <body>
@@ -319,10 +363,12 @@ body.compact .study>tr:first-child>th{position:sticky;top:var(--miniH,48px);z-in
 
   <div id="vSwing" hidden style="display:flex;flex-direction:column;gap:inherit">
     <div class="card gate" id="gate" hidden></div>
-    <p class="swing-next">Coming here next: industry strength from Stockscans and your scan results.</p>
+    <div class="card ind" id="ind" hidden></div>
+    <p class="swing-next">Coming here next: your scan results.</p>
   </div>
 
   <div id="vMid" style="display:flex;flex-direction:column;gap:inherit">
+  <div class="card br" id="breadth" hidden></div>
   <div class="card market" id="market" hidden></div>
 
   <div class="card panel" id="scanPanel" hidden>
@@ -1239,6 +1285,175 @@ body.compact .study>tr:first-child>th{position:sticky;top:var(--miniH,48px);z-in
       range.appendChild(b);
     });
     draw();
+  })();
+  var minimisable = function (box, key) {             // a Minimise / Show button on a card's title row, remembered per browser
+    var head = box.querySelector(".gate-h"), span = head.querySelector("span");
+    var right = h("div", { class: "ghr" }); if (span) right.appendChild(span); head.appendChild(right);
+    var b = h("button", { class: "btn minb", type: "button" }); right.appendChild(b);
+    var set = function (m) { box.classList.toggle("min", m); b.textContent = m ? "Show" : "Minimise"; b.setAttribute("aria-expanded", String(!m)); store.set(key, m); };
+    b.onclick = function () { set(!box.classList.contains("min")); };
+    set(store.get(key, false));
+  };
+  (function () {                                       // industry strength, the way Stockscans' Market Scans shows it
+    var I = DATA.industry;
+    if (!I || !I.rows || !I.rows.length) return;
+    var box = $("ind"); box.hidden = false;
+    var ST = { Outperforming: 4, Accumulating: 3, Consolidating: 2, Underperforming: 0 };
+    var order = ["Outperforming", "Accumulating", "Consolidating", "Underperforming"];
+    var col = function (v) { return v >= 70 ? "var(--z4)" : v >= 50 ? "var(--z3)" : v > 30 ? "var(--z2)" : "var(--z0)"; };
+    var flt = store.get("indSt", "all"), q = "", sortK = "rk", sortD = 1, opened = {};
+    box.appendChild(h("div", { class: "gate-h" }, [h("h2", { text: "Industry strength" }),
+      h("span", { text: "Stockscans scores (0–100) · " + fmtDate(I.day) + " · " + I.rows.length + " industries" })]));
+    var bar = h("div", { class: "ind-bar" }); box.appendChild(bar);
+    var chips = [["all", "All", I.rows.length]].concat(order.map(function (k) { return [k, k, I.counts[k] || 0]; }));
+    chips.forEach(function (c) {
+      var b = h("button", { class: "chip", type: "button", "aria-pressed": String(flt === c[0]) }, [c[1], h("b", { text: String(c[2]) })]);
+      b.onclick = function () { flt = c[0]; store.set("indSt", flt); Array.prototype.forEach.call(bar.querySelectorAll(".chip"), function (x) { x.setAttribute("aria-pressed", String(x === b)); }); draw(); };
+      bar.appendChild(b);
+    });
+    var inp = h("input", { type: "search", placeholder: "Find industry or company", "aria-label": "Find an industry or company" });
+    inp.oninput = function () { q = inp.value.trim().toLowerCase(); draw(); };
+    bar.appendChild(h("label", { class: "search" }, [inp]));
+    var wrap = h("div", { class: "indt" }); box.appendChild(wrap);
+    box.appendChild(h("p", { class: "ind-note", text: "Status, as Stockscans defines it: Outperforming = score 70+, Underperforming = 30 or less; in between, Accumulating if it came up from below 30, Consolidating if it came down from above 70. 1M = change in score over a month. Click an industry to see its companies from your Industry Group Watchlist (₹1,000 Cr+), with their own price strength from NSE closing prices." }));
+    var NS = "http://www.w3.org/2000/svg";
+    var sv = function (tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); return e; };
+    var spark = function (sp) {
+      var W = 96, H = 24, svg = sv("svg", { class: "spk", viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none", "aria-hidden": "true" });
+      svg.appendChild(sv("line", { x1: 0, x2: W, y1: H * .3, y2: H * .3, stroke: "var(--line)", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }));
+      svg.appendChild(sv("line", { x1: 0, x2: W, y1: H * .7, y2: H * .7, stroke: "var(--line)", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }));
+      if (sp.length > 1) svg.appendChild(sv("polyline", { fill: "none", stroke: col(sp[sp.length - 1]), "stroke-width": 1.6, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round",
+        points: sp.map(function (v, i) { return (W * i / (sp.length - 1)).toFixed(1) + "," + (H - H * v / 100).toFixed(1); }).join(" ") }));
+      return svg;
+    };
+    var pct = function (v) { return v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(1) + "%"; };
+    var members = function (r) {
+      if (!r.c.length) return h("p", { class: "ind-note", text: "None of this industry's companies are in your Industry Group Watchlist (₹1,000 Cr+ and liquid)." });
+      var t = h("table", { class: "memt" });
+      t.appendChild(h("tr", {}, ["Company", "Mcap ₹ Cr", "1M", "3M", "From 52W high", "Above 50 DMA", "Above 200 DMA"].map(function (x, i) { return h("th", { class: i ? "r" : "", text: x }); })));
+      r.c.forEach(function (c) {
+        var yn = function (v) { return h("td", { class: "r" }, [h("span", { class: v ? "yes" : "no", text: v == null ? "–" : v ? "Yes" : "No" })]); };
+        t.appendChild(h("tr", {}, [h("td", {}, [h("span", { class: "nm", text: c.s }), h("span", { class: "sec", text: c.co + (c.x !== "NSE" ? " · " + c.x : "") })]),
+          h("td", { class: "r", text: c.mc.toLocaleString("en-IN") }),
+          h("td", { class: "r chg " + (c.r1m > 0 ? "up" : c.r1m < 0 ? "down" : ""), text: pct(c.r1m) }),
+          h("td", { class: "r chg " + (c.r3m > 0 ? "up" : c.r3m < 0 ? "down" : ""), text: pct(c.r3m) }),
+          h("td", { class: "r", text: c.off52 == null ? "–" : c.off52.toFixed(1) + "%" }), yn(c.a50), yn(c.a200)]));
+      });
+      return t;
+    };
+    var cols = [["rk", "#", 1], ["n", "INDUSTRY", 0], ["sc", "SCORE", 1], ["st", "STATUS", 0], ["ch", "1M", 1], [null, "3 MONTHS", 0], ["cn", "COMPANIES", 1]];
+    function draw() {
+      wrap.textContent = "";
+      var rows = I.rows.filter(function (r) {
+        if (flt !== "all" && r.st !== flt) return false;
+        if (!q) return true;
+        return (r.n + " " + r.g).toLowerCase().indexOf(q) >= 0 || r.c.some(function (c) { return (c.s + " " + c.co).toLowerCase().indexOf(q) >= 0; });
+      });
+      var key = function (r) { return sortK === "cn" ? r.c.length : sortK === "st" ? ST[r.st] : r[sortK]; };
+      rows.sort(function (a, b) { var x = key(a), y = key(b); if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * sortD; });
+      var t = h("table", {});
+      t.appendChild(h("tr", {}, cols.map(function (c) {
+        var th = h("th", { class: c[2] ? "r" : "", text: c[1] + (c[0] && c[0] === sortK ? (sortD > 0 ? " ↑" : " ↓") : "") });
+        if (c[0]) th.onclick = function () { if (sortK === c[0]) sortD = -sortD; else { sortK = c[0]; sortD = (c[0] === "rk" || c[0] === "n") ? 1 : -1; } draw(); };
+        return th;
+      })));
+      rows.forEach(function (r) {
+        var tr = h("tr", { class: "ir" + (opened[r.n] ? " open" : ""), title: "Click to see the companies" }, [
+          h("td", { class: "r", text: String(r.rk) }),
+          h("td", {}, [h("span", { class: "nm", text: r.n }), r.g ? h("span", { class: "sec", text: r.g }) : null]),
+          h("td", { class: "r" }, [h("div", { class: "sbar" }, [h("i", {}, [h("b", { style: "width:" + r.sc + "%;background:" + col(r.sc) })]), h("span", { text: r.sc.toFixed(1) })])]),
+          h("td", {}, [h("span", { class: "stc z" + ST[r.st], text: r.st })]),
+          h("td", { class: "r chg " + (r.ch > 0 ? "up" : r.ch < 0 ? "down" : ""), text: r.ch == null ? "–" : (r.ch > 0 ? "+" : "") + r.ch.toFixed(1) }),
+          h("td", {}, [spark(r.sp)]),
+          h("td", { class: "r", text: String(r.c.length) })]);
+        tr.onclick = function () { opened[r.n] = !opened[r.n]; draw(); };
+        t.appendChild(tr);
+        if (opened[r.n]) t.appendChild(h("tr", { class: "mem" }, [h("td", { colspan: "7" }, [members(r)])]));
+      });
+      if (!rows.length) t.appendChild(h("tr", {}, [h("td", { colspan: "7", class: "ind-note", text: "No industry matches." })]));
+      wrap.appendChild(t);
+    }
+    draw();
+    minimisable(box, "minInd");
+  })();
+  (function () {                                       // 200 DMA %: share of stocks above their 200-day average (mid-term investing)
+    var g = DATA.gate;
+    if (!g || !g.sum || g.sum.a200 == null) return;
+    var s = g.sum, box = $("breadth"), v = s.a200;
+    var zone = function (x) { return x >= 50 ? 0 : x >= 40 ? 1 : x >= 25 ? 2 : x >= 20 ? 3 : 4; };
+    box.hidden = false;
+    box.appendChild(h("div", { class: "gate-h" }, [h("h2", { text: "Stocks above their 200 DMA" }),
+      h("span", { text: "Main-board NSE stocks · closing prices of " + fmtDate(s.day) })]));
+    box.appendChild(h("div", { class: "br-top" }, [h("span", { class: "br-v", text: v.toFixed(1) + "%" }),
+      h("span", { class: "gz stc z" + zone(v), text: s.a200_zone }),
+      h("p", { class: "br-txt", text: "Your history test (2012–2026, 3–5 year holding): starting to buy when this was below 20–25% gave the best results, and above 50% the weakest. Chartink shows about 4 points more, as it counts a slightly different set of stocks." })]));
+    var hist = g.hist.filter(function (r) { return r[5] != null; });
+    var wrap = h("div", { class: "gchart" }), tip = h("span", { class: "gtip" }), range = h("div", { class: "grange" });
+    var spans = [["1Y", 252], ["3Y", 756], ["5Y", 1260], ["All", 1e9]], cur = 1260;
+    box.appendChild(h("div", { class: "gate-h" }, [h("span", { text: "History, with the 20 / 25 / 40 / 50 levels" }), range]));
+    box.appendChild(wrap);
+    var NS = "http://www.w3.org/2000/svg";
+    var sv = function (tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); return e; };
+    function draw() {
+      wrap.textContent = "";
+      var rows = hist.slice(-cur), W = 1000, H = 220, pl = 34, pr = 8, pt = 10, pb = 20;
+      var x = function (i) { return pl + (W - pl - pr) * (rows.length < 2 ? 0 : i / (rows.length - 1)); };
+      var y = function (val) { return pt + (H - pt - pb) * (1 - val / 100); };
+      var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none", role: "img", "aria-label": "Stocks above 200 DMA, history", style: "height:220px" });
+      svg.appendChild(sv("rect", { x: pl, width: W - pl - pr, y: y(25), height: y(0) - y(25), fill: "var(--zbg4)" }));
+      [[50, "--z0"], [40, "--z2"], [25, "--z3"], [20, "--z4"]].forEach(function (c) {
+        svg.appendChild(sv("line", { x1: pl, x2: W - pr, y1: y(c[0]), y2: y(c[0]), stroke: "var(" + c[1] + ")", "stroke-width": 1, "stroke-dasharray": "4 4", "vector-effect": "non-scaling-stroke" }));
+        var t = sv("text", { x: pl - 4, y: y(c[0]) + 4, "text-anchor": "end", "font-size": 11, fill: "var(" + c[1] + ")" }); t.textContent = c[0]; svg.appendChild(t);
+      });
+      svg.appendChild(sv("polyline", { points: rows.map(function (r, i) { return x(i).toFixed(1) + "," + y(r[5]).toFixed(1); }).join(" "), fill: "none", stroke: "var(--blue)", "stroke-width": 2, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }));
+      var yr = null;
+      rows.forEach(function (r, i) {
+        var lab = cur > 300 ? r[0].slice(0, 4) : r[0].slice(0, 7);
+        if (lab !== yr && i > 0) { var t = sv("text", { x: x(i), y: H - 5, "font-size": 11, fill: "var(--muted)" }); t.textContent = cur > 300 ? lab : fmtDate(r[0]).replace(/^\d+\s/, ""); svg.appendChild(t); }
+        yr = lab;
+      });
+      var guide = sv("line", { x1: -10, x2: -10, y1: pt, y2: H - pb, stroke: "var(--muted)", "stroke-width": 1, "vector-effect": "non-scaling-stroke", opacity: 0 }); svg.appendChild(guide);
+      var dot = sv("circle", { r: 4, fill: "var(--blue)", cx: -10, cy: -10, opacity: 0 }); svg.appendChild(dot);
+      svg.addEventListener("pointermove", function (e) {
+        var b = svg.getBoundingClientRect(), fx = (e.clientX - b.left) / b.width * W;
+        var i = Math.max(0, Math.min(rows.length - 1, Math.round((fx - pl) / (W - pl - pr) * (rows.length - 1)))), r = rows[i];
+        dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(r[5])); dot.setAttribute("opacity", 1);
+        guide.setAttribute("x1", x(i)); guide.setAttribute("x2", x(i)); guide.setAttribute("opacity", .5);
+        tip.textContent = "";
+        tip.appendChild(h("b", { text: fmtDate(r[0]) }));
+        tip.appendChild(h("div", {}, [h("span", { class: "gk", text: "Above 200 DMA " }), r[5].toFixed(1) + "%"]));
+        tip.hidden = false;
+        var w = wrap.clientWidth, tw = tip.offsetWidth, left = e.clientX - b.left + 14;
+        if (left + tw > w) left = e.clientX - b.left - tw - 14;
+        tip.style.left = Math.max(0, left) + "px";
+      });
+      svg.addEventListener("pointerleave", function () { tip.hidden = true; dot.setAttribute("opacity", 0); guide.setAttribute("opacity", 0); });
+      tip.hidden = true;
+      wrap.appendChild(svg); wrap.appendChild(tip);
+      wrap.appendChild(h("span", { class: "gcap", text: "Green band = below 25. Move your mouse along the chart to see any day." }));
+    }
+    spans.forEach(function (sp) {
+      var b = h("button", { class: "chip", type: "button", text: sp[0], "aria-pressed": String(sp[1] === cur), onclick: function () {
+        cur = sp[1]; Array.prototype.forEach.call(range.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); }); draw(); } });
+      range.appendChild(b);
+    });
+    draw();
+    minimisable(box, "minBr");
+    var demo = /[?&]demo25\b/.test(location.search);           // preview only: shows the alert with a made-up 18%
+    var shown = demo ? 18.4 : v;
+    if (shown >= 25 || (!demo && store.get("a2seen", "") === s.day)) return;
+    var close = function () { back.remove(); if (!demo) store.set("a2seen", s.day); };
+    var back = h("div", { class: "a2-back", role: "dialog", "aria-modal": "true", "aria-label": "200 DMA alert" }, [h("div", { class: "a2" }, [
+      h("span", { class: "a2k", text: "MID-TERM BUYING ZONE" }),
+      h("span", { class: "a2v", text: shown.toFixed(1) + "%" }),
+      h("p", { text: "Only " + shown.toFixed(1) + "% of stocks are above their 200 DMA (" + fmtDate(s.day) + "). That is below 25." }),
+      h("p", { class: "a2s", text: shown < 20 ? "Below 20 has been the best time to buy in parts for 3–5 years: median stock about +98% over 5 years in your history test." : "Between 20 and 25: time to start buying in parts. Below 20 has been better still." }),
+      h("div", { class: "row" }, [
+        h("button", { class: "btn primary", type: "button", text: "See the chart", onclick: function () { close(); box.scrollIntoView({ behavior: "smooth", block: "start" }); } }),
+        h("button", { class: "btn", type: "button", text: "Got it", onclick: close })])])]);
+    back.addEventListener("click", function (e) { if (e.target === back) close(); });
+    document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", k); } });
+    document.body.appendChild(back);
   })();
   (function () {                                       // two workflows: mid-term investing (the lists) and swing trading (market gate)
     var btns = document.querySelectorAll("[data-wf]");
